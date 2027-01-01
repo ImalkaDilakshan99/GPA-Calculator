@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/grading_scale_entity.dart';
 import 'package:gpa_calculator/domain/entities/grading_scale_entry_entity.dart';
@@ -557,14 +558,16 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                     final point = double.tryParse(gradePointController.text.trim());
 
                     if (label.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please enter a grade label')),
+                      AppNotifications.warning(
+                        title: 'Missing Grade Label',
+                        message: 'Please enter a grade label.',
                       );
                       return;
                     }
                     if (point == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please enter a valid numeric grade point')),
+                      AppNotifications.warning(
+                        title: 'Invalid Grade Point',
+                        message: 'Please enter a valid numeric grade point.',
                       );
                       return;
                     }
@@ -573,8 +576,9 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                     for (int i = 0; i < _entries.length; i++) {
                       if (isEditing && i == indexToEdit) continue;
                       if (_entries[i].grade.trim().toUpperCase() == label.toUpperCase()) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Grade "$label" already exists in this scale')),
+                        AppNotifications.warning(
+                          title: 'Grade Already Exists',
+                          message: 'Grade "$label" already exists in this scale.',
                         );
                         return;
                       }
@@ -613,8 +617,9 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_entries.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least 2 grade mapping entries')),
+      AppNotifications.warning(
+        title: 'Incomplete Scale',
+        message: 'Please add at least 2 grade mapping entries.',
       );
       return;
     }
@@ -662,14 +667,16 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Custom scale "${scaleEntity.name}" saved successfully')),
+        AppNotifications.success(
+          title: 'Scale Saved',
+          message: 'Custom scale "${scaleEntity.name}" saved successfully.',
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving scale: $e')),
+        AppNotifications.error(
+          title: 'Save Failed',
+          message: 'Unable to save grading scale. Please try again.',
         );
       }
     } finally {

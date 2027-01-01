@@ -137,11 +137,11 @@ class AppDatabase extends _$AppDatabase {
       }
     }
 
-    // 1. United States — Standard 4.0 Scale (Default / Recommended)
+    // Standard 4.0 Scale (Default / Recommended)
     await insertScaleIfMissing(
-      name: 'United States — Standard 4.0 Scale',
-      country: 'United States',
-      description: 'Standard 4.0 letter grade GPA system widely used across North America.',
+      name: 'Standard 4.0 Scale',
+      country: 'All countries',
+      description: 'Standard 4.0 letter grade GPA system widely used across World Wide Universities.',
       maximumGpa: 4.0,
       category: 'recommended',
       calculationType: 'gpa',

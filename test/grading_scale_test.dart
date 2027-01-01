@@ -401,6 +401,14 @@ void main() {
       await tester.tap(australiaCard);
       await tester.pumpAndSettle();
 
+      // Verify the scale details screen opens first
+      expect(find.text('Scale Details'), findsOneWidget);
+      expect(find.text('Grade to GPA Mapping'), findsOneWidget);
+
+      // Tap the select button to open the confirmation dialog
+      await tester.tap(find.text('Select This Scale'));
+      await tester.pumpAndSettle();
+
       // Verify Dialog Content
       expect(find.text('Select "Australia — 7-Point GPA"?'), findsOneWidget);
       expect(find.text('• Apply to Future Subjects (Recommended)'), findsOneWidget);

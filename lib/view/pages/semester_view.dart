@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/semester_entity.dart';
 import 'package:gpa_calculator/domain/entities/semester_subject_entity.dart';
@@ -368,14 +369,24 @@ class SemesterView extends ConsumerWidget {
                 minimumSize: const Size(80, 36),
               ),
               onPressed: () async {
-                await deleteSemester(ref, semester.id);
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-                if (context.mounted) {
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Semester deleted successfully')),
+                try {
+                  await deleteSemester(ref, semester.id);
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop();
+                  }
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    AppNotifications.success(
+                      message: 'Semester deleted successfully.',
+                    );
+                  }
+                } catch (_) {
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop();
+                  }
+                  AppNotifications.error(
+                    title: 'Delete Failed',
+                    message: 'Unable to delete semester. Please try again.',
                   );
                 }
               },

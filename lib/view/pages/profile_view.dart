@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/viewModels/dashboard_view_model.dart';
 
@@ -222,8 +223,9 @@ class ProfileView extends ConsumerWidget {
                     icon: Icons.badge_outlined,
                     title: 'Student ID & Details',
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Student profile details')),
+                      AppNotifications.info(
+                        title: 'Student Profile',
+                        message: 'Student profile details.',
                       );
                     },
                   ),
@@ -232,8 +234,9 @@ class ProfileView extends ConsumerWidget {
                     icon: Icons.file_download_outlined,
                     title: 'Export Academic Record',
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Academic record exported')),
+                      AppNotifications.success(
+                        title: 'Export Complete',
+                        message: 'Academic record exported successfully.',
                       );
                     },
                   ),

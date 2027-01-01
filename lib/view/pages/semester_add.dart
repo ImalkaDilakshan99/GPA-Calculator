@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gpa_calculator/core/database/database_providers.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/semester_entity.dart';
 import 'package:gpa_calculator/viewModels/dashboard_view_model.dart';
@@ -147,15 +148,16 @@ class _SemesterAddState extends ConsumerState<SemesterAdd> {
       await createSemester(ref, semester);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Semester added successfully')),
-        );
         Navigator.of(context).pop();
+        AppNotifications.success(
+          message: 'Semester created successfully.',
+        );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving semester: $e')),
+        AppNotifications.error(
+          title: 'Save Failed',
+          message: 'Unable to save semester. Please try again.',
         );
       }
     } finally {

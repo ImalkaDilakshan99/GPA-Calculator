@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/grading_scale_entity.dart';
 import 'package:gpa_calculator/view/pages/custom_scale_editor_view.dart';
+import 'package:gpa_calculator/view/pages/grading_scale_detail_view.dart';
 import 'package:gpa_calculator/viewModels/grading_scale_view_model.dart';
 
 class GradingScaleManagementView extends ConsumerStatefulWidget {
@@ -402,11 +404,7 @@ class _GradingScaleManagementViewState
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () {
-              if (!isActive) {
-                _showScaleSelectionConfirmDialog(context, scale);
-              }
-            },
+            onTap: () => _openScaleDetails(context, scale),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -527,24 +525,6 @@ class _GradingScaleManagementViewState
                       ),
                     ),
                   ],
-                  if (entryPreview.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0F111E),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        entryPreview + (scale.entries.length > 4 ? ' • ...' : ''),
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 11,
-                          color: Color(0xFF6F7D95),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -554,159 +534,22 @@ class _GradingScaleManagementViewState
     );
   }
 
-  /// Dialog when selecting a new grading scale (offers safe choice: future only vs recalculate existing)
-  void _showScaleSelectionConfirmDialog(BuildContext context, GradingScaleEntity targetScale) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF171A2B),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFF262B42), width: 1),
-          ),
-          title: Text(
-            'Select "${targetScale.name}"?',
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'You are changing your active grading scale to ${targetScale.name} (Max ${targetScale.maximumGpa.toStringAsFixed(1)}).\n\nHow would you like to handle your existing semester subjects?',
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  color: Color(0xFF8E9BAE),
-                  fontSize: 14,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F111E),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF262B42)),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '• Apply to Future Subjects (Recommended)',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: Color(0xFF3861FB),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Leaves historical subject grade points untouched, avoiding changes to past semester results.',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: Color(0xFF8E9BAE),
-                        fontSize: 12,
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      '• Recalculate Existing Subjects',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: Color(0xFFFF9800),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Remaps matching letter grades on existing subjects to the new scale points.',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: Color(0xFF8E9BAE),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF3861FB),
-                          side: const BorderSide(color: Color(0xFF3861FB), width: 1.4),
-                          minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () async {
-                          Navigator.of(dialogContext).pop();
-                          await setActiveGradingScale(ref, targetScale.id, recalculateExisting: false);
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Switched to ${targetScale.name} (Future subjects only)')),
-                            );
-                          }
-                        },
-                        child: const Text('Future Only', style: TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3861FB),
-                          foregroundColor: Colors.white,
-                          elevation: 2,
-                          minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () async {
-                          Navigator.of(dialogContext).pop();
-                          await setActiveGradingScale(ref, targetScale.id, recalculateExisting: true);
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Switched to ${targetScale.name} and recalculated records')),
-                            );
-                          }
-                        },
-                        child: const Text('Recalculate All', style: TextStyle(fontWeight: FontWeight.w700)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF8E9BAE),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w500)),
-                ),
-              ],
-            ),
-          ],
-
-        );
-      },
+  Future<void> _openScaleDetails(
+    BuildContext context,
+    GradingScaleEntity scale,
+  ) async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => GradingScaleDetailView(scale: scale),
+      ),
     );
+    if (result != null) {
+      AppNotifications.success(
+        title: 'Grading Scale Updated',
+        message: result,
+      );
+    }
   }
 
   void _confirmDeleteCustomScale(BuildContext context, GradingScaleEntity scale) {
@@ -735,17 +578,14 @@ class _GradingScaleManagementViewState
                 Navigator.of(dialogContext).pop();
                 try {
                   await deleteCustomGradingScale(ref, scale.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Custom scale deleted')),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Cannot delete scale: $e')),
-                    );
-                  }
+                  AppNotifications.success(
+                    message: 'Custom scale deleted successfully.',
+                  );
+                } catch (_) {
+                  AppNotifications.error(
+                    title: 'Delete Failed',
+                    message: 'Unable to delete custom scale. Please try again.',
+                  );
                 }
               },
               child: const Text('Delete'),

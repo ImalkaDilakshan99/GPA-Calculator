@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/semester_entity.dart';
 import 'package:gpa_calculator/domain/entities/semester_subject_entity.dart';
@@ -349,8 +350,9 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
     if (!_formKey.currentState!.validate()) return;
 
     if (credits <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Credits must be greater than 0')),
+      AppNotifications.warning(
+        title: 'Invalid Credits',
+        message: 'Credits must be greater than 0.',
       );
       return;
     }
@@ -370,10 +372,10 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
         );
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Subject updated successfully')),
-          );
           Navigator.of(context).pop();
+          AppNotifications.success(
+            message: 'Subject updated successfully.',
+          );
         }
       } else {
         await addSubjectToSemester(
@@ -386,16 +388,17 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
         );
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Subject added successfully')),
-          );
           Navigator.of(context).pop();
+          AppNotifications.success(
+            message: 'Subject added successfully.',
+          );
         }
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving subject: $e')),
+        AppNotifications.error(
+          title: 'Save Failed',
+          message: 'Unable to save subject. Please try again.',
         );
       }
     } finally {

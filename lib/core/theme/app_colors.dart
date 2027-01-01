@@ -27,11 +27,21 @@ abstract final class AppColors {
   static const Color tertiaryDark = Color(0xFF621100);
   static const Color onTertiary = Color(0xFFFFFFFF);
 
-  // ── Background & Surfaces ──────────────────────────────────────────
+  // ── Background & Surfaces (Dark) ───────────────────────────────────
   static const Color background = Color(0xFF12131C);
   static const Color surface = Color(0xFF1F1F29);
   static const Color surfaceVariant = Color(0xFF292934);
   static const Color surfaceElevated = Color(0xFF323240);
+
+  // ── Background & Surfaces (Light) ──────────────────────────────────
+  static const Color lightBackground = Color(0xFFF5F6FB);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceVariant = Color(0xFFECEEF6);
+  static const Color lightSurfaceElevated = Color(0xFFE3E6F1);
+  static const Color lightBorder = Color(0xFFD6D9E6);
+  static const Color lightTextPrimary = Color(0xFF1A1B26);
+  static const Color lightTextSecondary = Color(0xFF5C5E6E);
+  static const Color lightTextMuted = Color(0xFF8A8C9C);
 
   // ── Neutral & Borders ──────────────────────────────────────────────
   static const Color neutral = Color(0xFF777683);

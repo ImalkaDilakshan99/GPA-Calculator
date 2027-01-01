@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/view/pages/grading_scale_management_view.dart';
 import 'package:gpa_calculator/viewModels/dashboard_view_model.dart';
@@ -250,13 +251,21 @@ class SettingsView extends ConsumerWidget {
                 minimumSize: const Size(80, 36),
               ),
               onPressed: () async {
-                await deleteAllSemesters(ref);
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('All data has been reset')),
+                try {
+                  await deleteAllSemesters(ref);
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop();
+                  }
+                  AppNotifications.success(
+                    message: 'All data has been reset.',
+                  );
+                } catch (_) {
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop();
+                  }
+                  AppNotifications.error(
+                    title: 'Reset Failed',
+                    message: 'Unable to reset data. Please try again.',
                   );
                 }
               },
