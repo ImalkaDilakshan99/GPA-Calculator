@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/domain/entities/semester_entity.dart';
 import 'package:gpa_calculator/view/pages/components/gpa_circular_progressbar.dart';
 import 'package:gpa_calculator/view/pages/profile_view.dart';
@@ -19,6 +20,9 @@ class Dashboard extends ConsumerWidget {
     final activeScale = ref.watch(activeGradingScaleProvider);
     final profileAsync = ref.watch(studentProfileStreamProvider);
 
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     final cumulativeGPA = cumulativeResult.gpa;
     final totalCredits = cumulativeResult.totalCredits;
     final totalGradePoints = cumulativeResult.qualityPoints;
@@ -29,7 +33,6 @@ class Dashboard extends ConsumerWidget {
         : 'Alex';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F111E),
       body: SafeArea(
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -45,24 +48,24 @@ class Dashboard extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Dashboard',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTextStyles.fontFamily,
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: c.textPrimary,
                             letterSpacing: -0.5,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Welcome back, $firstName',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF8E9BAE),
+                            color: c.textSecondary,
                           ),
                         ),
                       ],
@@ -71,6 +74,7 @@ class Dashboard extends ConsumerWidget {
                       children: [
                         // Profile navigation button
                         _headerIconButton(
+                          context: context,
                           icon: Icons.person_outline_rounded,
                           tooltip: 'Profile',
                           onTap: () {
@@ -85,6 +89,7 @@ class Dashboard extends ConsumerWidget {
                         const SizedBox(width: 10),
                         // Settings navigation button
                         _headerIconButton(
+                          context: context,
                           icon: Icons.settings_rounded,
                           tooltip: 'Settings',
                           onTap: () {
@@ -131,6 +136,7 @@ class Dashboard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _statTile(
+                        context: context,
                         title: 'Total Credits',
                         value: totalCredits % 1 == 0
                             ? totalCredits.toInt().toString()
@@ -140,6 +146,7 @@ class Dashboard extends ConsumerWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: _statTile(
+                        context: context,
                         title: 'Grade Points',
                         value: totalGradePoints.toStringAsFixed(1),
                       ),
@@ -161,80 +168,89 @@ class Dashboard extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Semester History',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTextStyles.fontFamily,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: c.textPrimary,
                       ),
                     ),
                     PopupMenuButton<SemesterSortOption>(
                       initialValue: currentSort,
                       tooltip: 'Sort semesters',
-                      color: const Color(0xFF1B1E30),
+                      color: c.surfaceVariant,
                       elevation: 8,
                       offset: const Offset(0, 36),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
-                        side: const BorderSide(color: Color(0xFF262B42), width: 1),
+                        side: BorderSide(color: c.border, width: 1),
                       ),
                       onSelected: (option) {
-                        ref.read(semesterSortProvider.notifier).setSortOption(option);
+                        ref
+                            .read(semesterSortProvider.notifier)
+                            .setSortOption(option);
                       },
                       itemBuilder: (context) => [
                         _buildSortMenuItem(
+                          context: context,
                           option: SemesterSortOption.newestFirst,
                           currentSort: currentSort,
                           icon: Icons.calendar_today_outlined,
                         ),
                         _buildSortMenuItem(
+                          context: context,
                           option: SemesterSortOption.oldestFirst,
                           currentSort: currentSort,
                           icon: Icons.history_rounded,
                         ),
                         _buildSortMenuItem(
+                          context: context,
                           option: SemesterSortOption.gpaHighToLow,
                           currentSort: currentSort,
                           icon: Icons.trending_up_rounded,
                         ),
                         _buildSortMenuItem(
+                          context: context,
                           option: SemesterSortOption.gpaLowToHigh,
                           currentSort: currentSort,
                           icon: Icons.trending_down_rounded,
                         ),
                       ],
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1B1E30),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF262B42), width: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
                         ),
-                        child: const Row(
+                        decoration: BoxDecoration(
+                          color: c.surfaceVariant,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: c.border, width: 1),
+                        ),
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.sort_rounded,
                               size: 16,
-                              color: Color(0xFF3861FB),
+                              color: colorScheme.primary,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
                               'Sort by',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: AppTextStyles.fontFamily,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF3861FB),
+                                color: colorScheme.primary,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Icon(
                               Icons.arrow_drop_down_rounded,
                               size: 18,
-                              color: Color(0xFF3861FB),
+                              color: colorScheme.primary,
                             ),
                           ],
                         ),
@@ -253,25 +269,25 @@ class Dashboard extends ConsumerWidget {
             semestersAsync.when(
               data: (semesters) {
                 if (semesters.isEmpty) {
-                  return const SliverToBoxAdapter(
+                  return SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
+                      padding: const EdgeInsets.symmetric(vertical: 48),
                       child: Center(
                         child: Column(
                           children: [
                             Icon(
                               Icons.school_outlined,
                               size: 48,
-                              color: Color(0xFF6F7D95),
+                              color: c.textMuted,
                             ),
-                            SizedBox(height: 12),
+                            const SizedBox(height: 12),
                             Text(
                               'No semesters added yet.\nTap + to add your first semester.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: AppTextStyles.fontFamily,
                                 fontSize: 14,
-                                color: Color(0xFF8E9BAE),
+                                color: c.textSecondary,
                               ),
                             ),
                           ],
@@ -288,20 +304,22 @@ class Dashboard extends ConsumerWidget {
                   ),
                 );
               },
-              loading: () => const SliverToBoxAdapter(
+              loading: () => SliverToBoxAdapter(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(32),
                     child: CircularProgressIndicator(
-                      color: Color(0xFF3861FB),
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
               ),
               error: (err, stack) => SliverToBoxAdapter(
                 child: Center(
-                  child: Text('Error: $err',
-                      style: const TextStyle(color: Colors.redAccent)),
+                  child: Text(
+                    'Error: $err',
+                    style: TextStyle(color: colorScheme.error),
+                  ),
                 ),
               ),
             ),
@@ -322,9 +340,9 @@ class Dashboard extends ConsumerWidget {
             MaterialPageRoute(builder: (context) => const SemesterAdd()),
           );
         },
-        backgroundColor: const Color(0xFF3861FB),
-        foregroundColor: Colors.white,
-        elevation: 6,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: context.isDarkMode ? 6 : 3,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -335,58 +353,79 @@ class Dashboard extends ConsumerWidget {
 
   /// Circular header action icon button (Profile & Settings)
   Widget _headerIconButton({
+    required BuildContext context,
     required IconData icon,
     required String tooltip,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B1E30),
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF262B42), width: 1),
-        ),
-        child: Icon(
-          icon,
-          size: 21,
-          color: Colors.white,
+    final c = context.appColors;
+
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: c.surfaceVariant,
+            shape: BoxShape.circle,
+            border: Border.all(color: c.border, width: 1),
+          ),
+          child: Icon(
+            icon,
+            size: 21,
+            color: c.textPrimary,
+          ),
         ),
       ),
     );
   }
 
   /// Metric stat card (Credits and Grade Points)
-  Widget _statTile({required String title, required String value}) {
+  Widget _statTile({
+    required BuildContext context,
+    required String title,
+    required String value,
+  }) {
+    final c = context.appColors;
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF171A2B),
+        color: c.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF22263C), width: 1),
+        border: Border.all(color: c.borderSubtle, width: 1),
+        boxShadow: context.isDarkMode
+            ? null
+            : [
+                BoxShadow(
+                  color: c.shadow,
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
-              color: Color(0xFF8E9BAE),
+              color: c.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: c.textPrimary,
               letterSpacing: -0.5,
             ),
           ),
@@ -395,9 +434,15 @@ class Dashboard extends ConsumerWidget {
     );
   }
 
-  /// Individual Semester Card matching reference screenshot
+  /// Individual Semester Card adapting to current theme and accent color.
   Widget _semesterCard(
-      BuildContext context, WidgetRef ref, SemesterEntity semester) {
+    BuildContext context,
+    WidgetRef ref,
+    SemesterEntity semester,
+  ) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     // Watch subjects and GPA for this semester reactively
     final subjectsAsync = ref.watch(semesterSubjectsStreamProvider(semester.id));
     final subjects = subjectsAsync.value ?? semester.subjects;
@@ -410,9 +455,18 @@ class Dashboard extends ConsumerWidget {
         color: Colors.transparent,
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFF171A2B),
+            color: c.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF22263C), width: 1),
+            border: Border.all(color: c.borderSubtle, width: 1),
+            boxShadow: context.isDarkMode
+                ? null
+                : [
+                    BoxShadow(
+                      color: c.shadow,
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -431,12 +485,12 @@ class Dashboard extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Blue left vertical accent pill indicator
+                  // Accent left vertical pill indicator
                   Container(
                     width: 4,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3861FB),
+                      color: colorScheme.primary,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -449,19 +503,21 @@ class Dashboard extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              semester.name,
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                            Expanded(
+                              child: Text(
+                                semester.name,
+                                style: TextStyle(
+                                  fontFamily: AppTextStyles.fontFamily,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: c.textPrimary,
+                                ),
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.chevron_right_rounded,
                               size: 22,
-                              color: Color(0xFF6F7D95),
+                              color: c.textMuted,
                             ),
                           ],
                         ),
@@ -469,10 +525,10 @@ class Dashboard extends ConsumerWidget {
                         // Subtitle row: Year & Semester
                         Text(
                           'Year ${semester.academicYear}, Semester ${semester.semesterNumber}',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
                             fontSize: 13,
-                            color: Color(0xFF8E9BAE),
+                            color: c.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -483,22 +539,22 @@ class Dashboard extends ConsumerWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Credits',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 12,
-                                    color: Color(0xFF8E9BAE),
+                                    color: c.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   gpaResult.totalCredits.toStringAsFixed(1),
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
+                                  style: TextStyle(
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: c.textPrimary,
                                   ),
                                 ),
                               ],
@@ -508,22 +564,22 @@ class Dashboard extends ConsumerWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Courses',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 12,
-                                    color: Color(0xFF8E9BAE),
+                                    color: c.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${subjects.length}',
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
+                                  style: TextStyle(
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: c.textPrimary,
                                   ),
                                 ),
                               ],
@@ -533,22 +589,22 @@ class Dashboard extends ConsumerWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                const Text(
+                                Text(
                                   'Term GPA',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 12,
-                                    color: Color(0xFF8E9BAE),
+                                    color: c.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   semesterGpa.toStringAsFixed(2),
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
+                                  style: TextStyle(
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 22,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF3861FB),
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                               ],
@@ -569,11 +625,15 @@ class Dashboard extends ConsumerWidget {
 
   /// Builds an individual item in the sort popup menu.
   PopupMenuItem<SemesterSortOption> _buildSortMenuItem({
+    required BuildContext context,
     required SemesterSortOption option,
     required SemesterSortOption currentSort,
     required IconData icon,
   }) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
     final isSelected = option == currentSort;
+
     return PopupMenuItem<SemesterSortOption>(
       value: option,
       child: Row(
@@ -581,25 +641,25 @@ class Dashboard extends ConsumerWidget {
           Icon(
             icon,
             size: 18,
-            color: isSelected ? const Color(0xFF3861FB) : const Color(0xFF8E9BAE),
+            color: isSelected ? colorScheme.primary : c.textSecondary,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               option.label,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTextStyles.fontFamily,
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? const Color(0xFF3861FB) : Colors.white,
+                color: isSelected ? colorScheme.primary : c.textPrimary,
               ),
             ),
           ),
           if (isSelected)
-            const Icon(
+            Icon(
               Icons.check_rounded,
               size: 18,
-              color: Color(0xFF3861FB),
+              color: colorScheme.primary,
             ),
         ],
       ),

@@ -14,15 +14,15 @@ class GPAScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("GPA Calculator — ${gpa.toStringAsFixed(2)}"),
+        title: Text('GPA Calculator — ${gpa.toStringAsFixed(2)}'),
       ),
       body: courses.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
                 'Tap + to add a course',
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
-                  color: AppColors.textSecondary,
+                  color: context.appColors.textSecondary,
                   fontSize: 16,
                 ),
               ),
@@ -54,11 +54,11 @@ class CourseInputRow extends StatelessWidget {
       child: ListTile(
         title: Text(
           course.name.isEmpty ? 'Unnamed Course' : course.name,
-          style: AppTextStyles.titleMedium,
+          style: context.textTheme.titleMedium,
         ),
         subtitle: Text(
           '${course.credits} credits • Grade: ${course.grade}',
-          style: AppTextStyles.bodyMedium,
+          style: context.textTheme.bodyMedium,
         ),
       ),
     );

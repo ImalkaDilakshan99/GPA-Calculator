@@ -54,10 +54,14 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     _countryController = TextEditingController(text: s?.country ?? '');
     _universityController = TextEditingController(text: s?.university ?? '');
     _descriptionController = TextEditingController(text: s?.description ?? '');
-    _maxGpaController = TextEditingController(text: s != null ? s.maximumGpa.toString() : '4.0');
-    _minValController = TextEditingController(text: s != null ? s.minimumValue.toString() : '0.0');
-    _passingValController = TextEditingController(text: s != null ? s.passingValue.toString() : '2.0');
-    _decimalPlacesController = TextEditingController(text: s != null ? s.decimalPlaces.toString() : '2');
+    _maxGpaController =
+        TextEditingController(text: s != null ? s.maximumGpa.toString() : '4.0');
+    _minValController =
+        TextEditingController(text: s != null ? s.minimumValue.toString() : '0.0');
+    _passingValController =
+        TextEditingController(text: s != null ? s.passingValue.toString() : '2.0');
+    _decimalPlacesController =
+        TextEditingController(text: s != null ? s.decimalPlaces.toString() : '2');
 
     _calculationType = s?.calculationType ?? 'gpa';
     _isHigherBetter = s?.isHigherBetter ?? true;
@@ -65,13 +69,47 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     if (s != null && s.entries.isNotEmpty) {
       _entries = List.from(s.entries);
     } else {
-      // Default starting template
       _entries = [
-        const GradingScaleEntryEntity(id: 0, gradingScaleId: 0, grade: 'A', gradePoint: 4.0, isPassing: true, displayOrder: 0),
-        const GradingScaleEntryEntity(id: 0, gradingScaleId: 0, grade: 'B', gradePoint: 3.0, isPassing: true, displayOrder: 1),
-        const GradingScaleEntryEntity(id: 0, gradingScaleId: 0, grade: 'C', gradePoint: 2.0, isPassing: true, displayOrder: 2),
-        const GradingScaleEntryEntity(id: 0, gradingScaleId: 0, grade: 'D', gradePoint: 1.0, isPassing: true, displayOrder: 3),
-        const GradingScaleEntryEntity(id: 0, gradingScaleId: 0, grade: 'F', gradePoint: 0.0, isPassing: false, displayOrder: 4),
+        const GradingScaleEntryEntity(
+          id: 0,
+          gradingScaleId: 0,
+          grade: 'A',
+          gradePoint: 4.0,
+          isPassing: true,
+          displayOrder: 0,
+        ),
+        const GradingScaleEntryEntity(
+          id: 0,
+          gradingScaleId: 0,
+          grade: 'B',
+          gradePoint: 3.0,
+          isPassing: true,
+          displayOrder: 1,
+        ),
+        const GradingScaleEntryEntity(
+          id: 0,
+          gradingScaleId: 0,
+          grade: 'C',
+          gradePoint: 2.0,
+          isPassing: true,
+          displayOrder: 2,
+        ),
+        const GradingScaleEntryEntity(
+          id: 0,
+          gradingScaleId: 0,
+          grade: 'D',
+          gradePoint: 1.0,
+          isPassing: true,
+          displayOrder: 3,
+        ),
+        const GradingScaleEntryEntity(
+          id: 0,
+          gradingScaleId: 0,
+          grade: 'F',
+          gradePoint: 0.0,
+          isPassing: false,
+          displayOrder: 4,
+        ),
       ];
     }
   }
@@ -91,35 +129,41 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+    final headerStyle = TextStyle(
+      fontFamily: AppTextStyles.fontFamily,
+      fontSize: 12,
+      fontWeight: FontWeight.bold,
+      color: c.textSecondary,
+    );
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F111E),
       appBar: AppBar(
         title: Text(
           widget.isEditing ? 'Edit Custom Scale' : 'Create Custom Scale',
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
+          style: textTheme.headlineMedium,
         ),
-        backgroundColor: const Color(0xFF0F111E),
-        elevation: 0,
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _saveScale,
             child: _isSaving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3861FB)),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colorScheme.primary,
+                    ),
                   )
-                : const Text(
+                : Text(
                     'Save',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTextStyles.fontFamily,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: Color(0xFF3861FB),
+                      color: colorScheme.primary,
                     ),
                   ),
           ),
@@ -134,17 +178,20 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ── Basic Information Section ──────────────────────────────
-              const Text('Basic Information', style: AppTextStyles.titleMedium),
+              Text('Basic Information', style: textTheme.titleMedium),
               const SizedBox(height: 10),
               Container(
-                decoration: _cardBoxDecoration(),
+                decoration: AppDecorations.cardOf(context),
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     TextFormField(
                       controller: _nameController,
-                      style: _textStyleInput(),
-                      decoration: _inputDecoration('Scale Name * (e.g. Harvard 4.0, Mumbai Univ 10)'),
+                      style: _textStyleInput(context),
+                      decoration: _inputDecoration(
+                        context,
+                        'Scale Name * (e.g. Harvard 4.0, Mumbai Univ 10)',
+                      ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
                           return 'Scale name is required';
@@ -155,31 +202,46 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _countryController,
-                      style: _textStyleInput(),
-                      decoration: _inputDecoration('Country / Region (optional)'),
+                      style: _textStyleInput(context),
+                      decoration: _inputDecoration(
+                        context,
+                        'Country / Region (optional)',
+                      ),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _universityController,
-                      style: _textStyleInput(),
-                      decoration: _inputDecoration('University / Institution (optional)'),
+                      style: _textStyleInput(context),
+                      decoration: _inputDecoration(
+                        context,
+                        'University / Institution (optional)',
+                      ),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _descriptionController,
-                      style: _textStyleInput(),
+                      style: _textStyleInput(context),
                       maxLines: 2,
-                      decoration: _inputDecoration('Description (optional)'),
+                      decoration: _inputDecoration(
+                        context,
+                        'Description (optional)',
+                      ),
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       initialValue: _calculationType,
-                      dropdownColor: const Color(0xFF171A2B),
-                      decoration: _inputDecoration('Scale Type'),
+                      dropdownColor: c.surfaceVariant,
+                      decoration: _inputDecoration(context, 'Scale Type'),
                       items: _scaleTypes.map((type) {
                         return DropdownMenuItem<String>(
                           value: type['id'],
-                          child: Text(type['label']!, style: const TextStyle(color: Colors.white, fontFamily: 'Inter')),
+                          child: Text(
+                            type['label']!,
+                            style: TextStyle(
+                              color: c.textPrimary,
+                              fontFamily: AppTextStyles.fontFamily,
+                            ),
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -188,7 +250,9 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                             _calculationType = val;
                             if (val == 'inverted') {
                               _isHigherBetter = false;
-                            } else if (val == 'gpa' || val == 'numerical' || val == 'percentage') {
+                            } else if (val == 'gpa' ||
+                                val == 'numerical' ||
+                                val == 'percentage') {
                               _isHigherBetter = true;
                             }
                           });
@@ -202,10 +266,10 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
               const SizedBox(height: 24),
 
               // ── Scale Configuration ────────────────────────────────────
-              const Text('Scale Configuration', style: AppTextStyles.titleMedium),
+              Text('Scale Configuration', style: textTheme.titleMedium),
               const SizedBox(height: 10),
               Container(
-                decoration: _cardBoxDecoration(),
+                decoration: AppDecorations.cardOf(context),
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
@@ -214,9 +278,14 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                         Expanded(
                           child: TextFormField(
                             controller: _maxGpaController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: _textStyleInput(),
-                            decoration: _inputDecoration('Max Value * (e.g. 4.0)'),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: _textStyleInput(context),
+                            decoration: _inputDecoration(
+                              context,
+                              'Max Value * (e.g. 4.0)',
+                            ),
                             validator: (val) {
                               if (val == null || double.tryParse(val) == null) {
                                 return 'Enter valid max';
@@ -229,9 +298,14 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                         Expanded(
                           child: TextFormField(
                             controller: _minValController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: _textStyleInput(),
-                            decoration: _inputDecoration('Min Value (e.g. 0.0)'),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: _textStyleInput(context),
+                            decoration: _inputDecoration(
+                              context,
+                              'Min Value (e.g. 0.0)',
+                            ),
                             validator: (val) {
                               if (val == null || double.tryParse(val) == null) {
                                 return 'Enter valid min';
@@ -248,9 +322,14 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                         Expanded(
                           child: TextFormField(
                             controller: _passingValController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: _textStyleInput(),
-                            decoration: _inputDecoration('Passing Threshold (e.g. 2.0)'),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: _textStyleInput(context),
+                            decoration: _inputDecoration(
+                              context,
+                              'Passing Threshold (e.g. 2.0)',
+                            ),
                             validator: (val) {
                               if (val == null || double.tryParse(val) == null) {
                                 return 'Enter valid pass threshold';
@@ -264,8 +343,11 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                           child: TextFormField(
                             controller: _decimalPlacesController,
                             keyboardType: TextInputType.number,
-                            style: _textStyleInput(),
-                            decoration: _inputDecoration('Decimal Places (e.g. 2)'),
+                            style: _textStyleInput(context),
+                            decoration: _inputDecoration(
+                              context,
+                              'Decimal Places (e.g. 2)',
+                            ),
                             validator: (val) {
                               final num = int.tryParse(val ?? '');
                               if (num == null || num < 0 || num > 4) {
@@ -281,34 +363,35 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Higher Values are Better',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Higher Values are Better',
+                                style: TextStyle(
+                                  fontFamily: AppTextStyles.fontFamily,
+                                  color: c.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _isHigherBetter
-                                  ? 'Standard scale (e.g. 4.0 or 10.0 is best)'
-                                  : 'Inverted scale (e.g. German 1.0 is best, 5.0 is fail)',
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                color: Color(0xFF8E9BAE),
-                                fontSize: 12,
+                              const SizedBox(height: 2),
+                              Text(
+                                _isHigherBetter
+                                    ? 'Standard scale (e.g. 4.0 or 10.0 is best)'
+                                    : 'Inverted scale (e.g. German 1.0 is best, 5.0 is fail)',
+                                style: TextStyle(
+                                  fontFamily: AppTextStyles.fontFamily,
+                                  color: c.textSecondary,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         Switch(
                           value: _isHigherBetter,
-                          activeThumbColor: const Color(0xFF3861FB),
                           onChanged: (val) {
                             setState(() => _isHigherBetter = val);
                           },
@@ -325,15 +408,19 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Grade Mapping Table', style: AppTextStyles.titleMedium),
+                  Text('Grade Mapping Table', style: textTheme.titleMedium),
                   TextButton.icon(
-                    icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF3861FB)),
-                    label: const Text(
+                    icon: Icon(
+                      Icons.add_rounded,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    label: Text(
                       'Add Grade',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTextStyles.fontFamily,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF3861FB),
+                        color: colorScheme.primary,
                       ),
                     ),
                     onPressed: () => _showAddOrEditGradeDialog(),
@@ -343,30 +430,43 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
               const SizedBox(height: 10),
 
               Container(
-                decoration: _cardBoxDecoration(),
+                decoration: AppDecorations.cardOf(context),
                 padding: const EdgeInsets.all(12),
                 child: Column(
                   children: [
                     // Table Header
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       child: Row(
                         children: [
-                          Expanded(flex: 3, child: Text('Grade', style: _headerStyle)),
-                          Expanded(flex: 3, child: Text('Points', style: _headerStyle)),
-                          Expanded(flex: 3, child: Text('Status', style: _headerStyle)),
-                          SizedBox(width: 80, child: Text('Action', style: _headerStyle, textAlign: TextAlign.end)),
+                          Expanded(flex: 3, child: Text('Grade', style: headerStyle)),
+                          Expanded(flex: 3, child: Text('Points', style: headerStyle)),
+                          Expanded(flex: 3, child: Text('Status', style: headerStyle)),
+                          SizedBox(
+                            width: 80,
+                            child: Text(
+                              'Action',
+                              style: headerStyle,
+                              textAlign: TextAlign.end,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const Divider(color: Color(0xFF22263C)),
+                    Divider(color: c.border),
 
                     if (_entries.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
                         child: Text(
                           'No grade entries. Tap "+ Add Grade" to add mapping entries.',
-                          style: TextStyle(color: Color(0xFF8E9BAE), fontFamily: 'Inter'),
+                          style: TextStyle(
+                            color: c.textSecondary,
+                            fontFamily: AppTextStyles.fontFamily,
+                          ),
                         ),
                       )
                     else
@@ -374,11 +474,15 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: _entries.length,
-                        separatorBuilder: (context, _) => const Divider(color: Color(0xFF1E2235), height: 1),
+                        separatorBuilder: (context, _) =>
+                            Divider(color: c.borderSubtle, height: 1),
                         itemBuilder: (context, index) {
                           final e = _entries[index];
                           return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
                             child: Row(
                               children: [
                                 Expanded(
@@ -386,10 +490,16 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                                   child: Row(
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: e.isPassing ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-                                          borderRadius: BorderRadius.circular(6),
+                                          color: e.isPassing
+                                              ? AppColors.success
+                                              : AppColors.error,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           e.grade,
@@ -407,10 +517,10 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                                   flex: 3,
                                   child: Text(
                                     e.gradePoint.toStringAsFixed(2),
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: c.textPrimary,
                                       fontWeight: FontWeight.w600,
-                                      fontFamily: 'Inter',
+                                      fontFamily: AppTextStyles.fontFamily,
                                     ),
                                   ),
                                 ),
@@ -419,7 +529,9 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                                   child: Text(
                                     e.isPassing ? 'Pass' : 'Fail',
                                     style: TextStyle(
-                                      color: e.isPassing ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                                      color: e.isPassing
+                                          ? AppColors.success
+                                          : AppColors.error,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -432,21 +544,33 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                                     children: [
                                       InkWell(
                                         borderRadius: BorderRadius.circular(6),
-                                        onTap: () => _showAddOrEditGradeDialog(indexToEdit: index),
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(6),
-                                          child: Icon(Icons.edit_outlined, size: 18, color: Color(0xFF8E9BAE)),
+                                        onTap: () => _showAddOrEditGradeDialog(
+                                          indexToEdit: index,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(6),
+                                          child: Icon(
+                                            Icons.edit_outlined,
+                                            size: 18,
+                                            color: c.textSecondary,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 4),
                                       InkWell(
                                         borderRadius: BorderRadius.circular(6),
                                         onTap: () {
-                                          setState(() => _entries.removeAt(index));
+                                          setState(
+                                            () => _entries.removeAt(index),
+                                          );
                                         },
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(6),
-                                          child: Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(6),
+                                          child: Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                            color: colorScheme.error,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -468,17 +592,25 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3861FB),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
                   onPressed: _isSaving ? null : _saveScale,
                   child: _isSaving
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colorScheme.onPrimary,
+                          ),
+                        )
                       : Text(
-                          widget.isEditing ? 'Save Changes' : 'Create Grading Scale',
-                          style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.bold, fontSize: 16),
+                          widget.isEditing
+                              ? 'Save Changes'
+                              : 'Create Grading Scale',
+                          style: const TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                 ),
               ),
@@ -493,48 +625,59 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     final isEditing = indexToEdit != null;
     final existing = isEditing ? _entries[indexToEdit] : null;
 
-    final gradeLabelController = TextEditingController(text: existing?.grade ?? '');
-    final gradePointController = TextEditingController(text: existing != null ? existing.gradePoint.toString() : '');
+    final gradeLabelController =
+        TextEditingController(text: existing?.grade ?? '');
+    final gradePointController = TextEditingController(
+      text: existing != null ? existing.gradePoint.toString() : '',
+    );
     bool isPassing = existing?.isPassing ?? true;
 
     showDialog(
       context: context,
       builder: (dialogContext) {
+        final c = dialogContext.appColors;
+        final colorScheme = dialogContext.colorScheme;
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF171A2B),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF262B42)),
-              ),
-              title: Text(
-                isEditing ? 'Edit Grade Entry' : 'Add Grade Entry',
-                style: const TextStyle(color: Colors.white, fontFamily: 'Inter', fontWeight: FontWeight.bold),
-              ),
+              title: Text(isEditing ? 'Edit Grade Entry' : 'Add Grade Entry'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: gradeLabelController,
-                    style: _textStyleInput(),
-                    decoration: _inputDecoration('Grade Label (e.g. A, HD, 1.0, 85%)'),
+                    style: _textStyleInput(context),
+                    decoration: _inputDecoration(
+                      context,
+                      'Grade Label (e.g. A, HD, 1.0, 85%)',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: gradePointController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: _textStyleInput(),
-                    decoration: _inputDecoration('Grade Point Value (e.g. 4.0)'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: _textStyleInput(context),
+                    decoration: _inputDecoration(
+                      context,
+                      'Grade Point Value (e.g. 4.0)',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Is Passing Grade?', style: TextStyle(color: Colors.white, fontFamily: 'Inter')),
+                      Text(
+                        'Is Passing Grade?',
+                        style: TextStyle(
+                          color: c.textPrimary,
+                          fontFamily: AppTextStyles.fontFamily,
+                        ),
+                      ),
                       Switch(
                         value: isPassing,
-                        activeThumbColor: const Color(0xFF10B981),
                         onChanged: (val) {
                           setDialogState(() => isPassing = val);
                         },
@@ -546,16 +689,21 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel', style: TextStyle(color: Color(0xFF8E9BAE))),
+                  child: Text(
+                    'Cancel',
+                    style: TextStyle(color: c.textSecondary),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3861FB),
-                    foregroundColor: Colors.white,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    minimumSize: const Size(80, 38),
                   ),
                   onPressed: () {
                     final label = gradeLabelController.text.trim();
-                    final point = double.tryParse(gradePointController.text.trim());
+                    final point =
+                        double.tryParse(gradePointController.text.trim());
 
                     if (label.isEmpty) {
                       AppNotifications.warning(
@@ -572,13 +720,14 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                       return;
                     }
 
-                    // Check for duplicate labels (excluding current editing item)
                     for (int i = 0; i < _entries.length; i++) {
                       if (isEditing && i == indexToEdit) continue;
-                      if (_entries[i].grade.trim().toUpperCase() == label.toUpperCase()) {
+                      if (_entries[i].grade.trim().toUpperCase() ==
+                          label.toUpperCase()) {
                         AppNotifications.warning(
                           title: 'Grade Already Exists',
-                          message: 'Grade "$label" already exists in this scale.',
+                          message:
+                              'Grade "$label" already exists in this scale.',
                         );
                         return;
                       }
@@ -590,7 +739,8 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
                       grade: label,
                       gradePoint: point,
                       isPassing: isPassing,
-                      displayOrder: isEditing ? existing!.displayOrder : _entries.length,
+                      displayOrder:
+                          isEditing ? existing!.displayOrder : _entries.length,
                     );
 
                     setState(() {
@@ -629,7 +779,6 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     final passingVal = double.parse(_passingValController.text.trim());
     final decimalPlaces = int.parse(_decimalPlacesController.text.trim());
 
-    // Best/worst values:
     final bestVal = _isHigherBetter ? maxGpa : minVal;
     final worstVal = _isHigherBetter ? minVal : maxGpa;
 
@@ -640,9 +789,15 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
       final scaleEntity = GradingScaleEntity(
         id: widget.scaleToEdit?.id ?? 0,
         name: _nameController.text.trim(),
-        country: _countryController.text.trim().isNotEmpty ? _countryController.text.trim() : null,
-        university: _universityController.text.trim().isNotEmpty ? _universityController.text.trim() : null,
-        description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text.trim() : null,
+        country: _countryController.text.trim().isNotEmpty
+            ? _countryController.text.trim()
+            : null,
+        university: _universityController.text.trim().isNotEmpty
+            ? _universityController.text.trim()
+            : null,
+        description: _descriptionController.text.trim().isNotEmpty
+            ? _descriptionController.text.trim()
+            : null,
         maximumGpa: maxGpa,
         scaleType: ScaleType.custom,
         category: 'custom',
@@ -686,44 +841,40 @@ class _CustomScaleEditorViewState extends ConsumerState<CustomScaleEditorView> {
     }
   }
 
-  BoxDecoration _cardBoxDecoration() {
-    return BoxDecoration(
-      color: const Color(0xFF171A2B),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF22263C), width: 1),
+  TextStyle _textStyleInput(BuildContext context) {
+    return TextStyle(
+      fontFamily: AppTextStyles.fontFamily,
+      color: context.appColors.textPrimary,
+      fontSize: 14,
     );
   }
 
-  TextStyle _textStyleInput() {
-    return const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 14);
-  }
+  InputDecoration _inputDecoration(BuildContext context, String label) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
 
-  InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(fontFamily: 'Inter', color: Color(0xFF8E9BAE), fontSize: 13),
+      labelStyle: TextStyle(
+        fontFamily: AppTextStyles.fontFamily,
+        color: c.textSecondary,
+        fontSize: 13,
+      ),
       filled: true,
-      fillColor: const Color(0xFF0F111E),
+      fillColor: c.background,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF262B42)),
+        borderSide: BorderSide(color: c.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF262B42)),
+        borderSide: BorderSide(color: c.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3861FB), width: 1.5),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
   }
-
-  static const _headerStyle = TextStyle(
-    fontFamily: 'Inter',
-    fontSize: 12,
-    fontWeight: FontWeight.bold,
-    color: Color(0xFF8E9BAE),
-  );
 }

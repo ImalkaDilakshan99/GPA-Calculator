@@ -28,11 +28,14 @@ class _SemesterAddState extends ConsumerState<SemesterAdd> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Add Semester',
-          style: AppTextStyles.headlineSmall,
+          style: textTheme.headlineSmall,
         ),
       ),
       body: SingleChildScrollView(
@@ -41,7 +44,7 @@ class _SemesterAddState extends ConsumerState<SemesterAdd> {
           key: _formKey,
           child: Column(
             children: [
-              _heroCard(),
+              _heroCard(context),
 
               const SizedBox(height: AppDimensions.xxl),
 
@@ -87,12 +90,12 @@ class _SemesterAddState extends ConsumerState<SemesterAdd> {
               ElevatedButton(
                 onPressed: _isSaving ? null : _saveSemester,
                 child: _isSaving
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.onPrimary,
+                          color: colorScheme.onPrimary,
                         ),
                       )
                     : const Row(
@@ -165,23 +168,25 @@ class _SemesterAddState extends ConsumerState<SemesterAdd> {
     }
   }
 
-  Widget _heroCard() {
+  Widget _heroCard(BuildContext context) {
+    final colorScheme = context.colorScheme;
+
     return Column(
       children: [
         Container(
           width: AppDimensions.heroCircleSize,
           height: AppDimensions.heroCircleSize,
-          decoration: AppDecorations.heroCircle,
-          child: const Icon(
+          decoration: AppDecorations.heroCircleOf(context),
+          child: Icon(
             Icons.date_range_outlined,
-            color: AppColors.onPrimary,
+            color: colorScheme.onPrimary,
             size: AppDimensions.iconHero,
           ),
         ),
         const SizedBox(height: AppDimensions.lg),
-        const Text(
+        Text(
           'New Semester Entry',
-          style: AppTextStyles.headlineSmall,
+          style: context.textTheme.headlineSmall,
         ),
       ],
     );

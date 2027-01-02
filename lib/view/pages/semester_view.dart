@@ -20,18 +20,14 @@ class SemesterView extends ConsumerWidget {
     return subjectsAsync.when(
       data: (subjects) => _buildContent(context, ref, subjects),
       loading: () => Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
-          title: Text(semester.name, style: AppTextStyles.headlineMedium),
+          title: Text(semester.name, style: context.textTheme.headlineMedium),
         ),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (err, _) => Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
-          title: Text(semester.name, style: AppTextStyles.headlineMedium),
+          title: Text(semester.name, style: context.textTheme.headlineMedium),
         ),
         body: Center(child: Text('Error: $err')),
       ),
@@ -43,17 +39,19 @@ class SemesterView extends ConsumerWidget {
     WidgetRef ref,
     List<SemesterSubjectEntity> subjects,
   ) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+    final activeScale = ref.watch(activeGradingScaleProvider);
     final gpaResult = ref.watch(semesterGpaProvider(subjects));
     final totalCredits = gpaResult.totalCredits;
     final currentGpa = gpaResult.gpa;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
-            backgroundColor: AppColors.background,
             elevation: 0,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: AppDimensions.iconSm),
@@ -61,12 +59,12 @@ class SemesterView extends ConsumerWidget {
             ),
             title: Text(
               semester.name,
-              style: AppTextStyles.headlineMedium,
+              style: textTheme.headlineMedium,
             ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.delete_outline_rounded),
-                color: AppColors.error,
+                color: colorScheme.error,
                 tooltip: 'Delete Semester',
                 onPressed: () => _confirmDeleteSemesterDialog(context, ref),
               ),
@@ -78,19 +76,19 @@ class SemesterView extends ConsumerWidget {
             child: Padding(
               padding: AppDimensions.paddingScreenAll,
               child: Container(
-                decoration: AppDecorations.card,
+                decoration: AppDecorations.cardOf(context),
                 padding: AppDimensions.paddingCard,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
                       '${semester.academicYear} • Semester ${semester.semesterNumber}',
-                      style: AppTextStyles.bodyMedium,
+                      style: textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppDimensions.xs),
-                    const Text(
+                    Text(
                       'Semester GPA',
-                      style: AppTextStyles.titleMedium,
+                      style: textTheme.titleMedium,
                     ),
                     const SizedBox(height: AppDimensions.xs),
                     Row(
@@ -100,13 +98,15 @@ class SemesterView extends ConsumerWidget {
                       children: [
                         Text(
                           currentGpa.toStringAsFixed(2),
-                          style: AppTextStyles.displaySmall,
+                          style: textTheme.displaySmall?.copyWith(
+                            color: colorScheme.primary,
+                          ),
                         ),
-                        const Text(
-                          ' / 4.0',
+                        Text(
+                          ' / ${activeScale.maximumGpa.toStringAsFixed(1)}',
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
-                            color: AppColors.textSecondary,
+                            color: c.textSecondary,
                             fontSize: 16,
                           ),
                         ),
@@ -118,11 +118,19 @@ class SemesterView extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: _infoCard('Credits', totalCredits.toStringAsFixed(1)),
+                          child: _infoCard(
+                            context,
+                            'Credits',
+                            totalCredits.toStringAsFixed(1),
+                          ),
                         ),
                         const SizedBox(width: AppDimensions.md),
                         Expanded(
-                          child: _infoCard('Subjects', subjects.length.toString()),
+                          child: _infoCard(
+                            context,
+                            'Subjects',
+                            subjects.length.toString(),
+                          ),
                         ),
                       ],
                     ),
@@ -139,18 +147,19 @@ class SemesterView extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Subjects',
-                    style: AppTextStyles.headlineSmall,
+                    style: textTheme.headlineSmall,
                   ),
                   Text(
                     subjects.isEmpty
                         ? '0 subjects'
                         : '${subjects.length} subject${subjects.length == 1 ? '' : 's'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 14,
-                      color: AppColors.secondary,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ],
@@ -160,24 +169,24 @@ class SemesterView extends ConsumerWidget {
 
           // List Section
           if (subjects.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: AppDimensions.huge),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.huge),
                 child: Center(
                   child: Column(
                     children: [
                       Icon(
                         Icons.menu_book_outlined,
                         size: AppDimensions.iconXl,
-                        color: AppColors.neutral,
+                        color: c.textMuted,
                       ),
-                      SizedBox(height: AppDimensions.md),
+                      const SizedBox(height: AppDimensions.md),
                       Text(
                         'No subjects added yet for this semester.\nTap "Add Subject" below to add a subject.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
-                          color: AppColors.neutral,
+                          color: c.textSecondary,
                           fontSize: 14,
                         ),
                       ),
@@ -214,8 +223,8 @@ class SemesterView extends ConsumerWidget {
               ),
             );
           },
-          foregroundColor: AppColors.onPrimary,
-          backgroundColor: AppColors.primary,
+          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: colorScheme.primary,
           label: const Text('Add Subject'),
           icon: const Icon(Icons.add),
         ),
@@ -224,23 +233,25 @@ class SemesterView extends ConsumerWidget {
   }
 
   // Helper for info boxes
-  Widget _infoCard(String title, String value) {
+  Widget _infoCard(BuildContext context, String title, String value) {
+    final c = context.appColors;
+
     return Container(
       padding: AppDimensions.paddingAllSm,
-      decoration: AppDecorations.statTile,
+      decoration: AppDecorations.statTileOf(context),
       child: Column(
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontWeight: FontWeight.bold,
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
             ),
           ),
           Text(
             value,
-            style: AppTextStyles.titleMedium,
+            style: context.textTheme.titleMedium,
           ),
         ],
       ),
@@ -265,7 +276,13 @@ class SemesterView extends ConsumerWidget {
   }
 
   // Subject item widget
-  Widget _subjectCard(BuildContext context, WidgetRef ref, SemesterSubjectEntity attempt) {
+  Widget _subjectCard(
+    BuildContext context,
+    WidgetRef ref,
+    SemesterSubjectEntity attempt,
+  ) {
+    final c = context.appColors;
+    final textTheme = context.textTheme;
     final gradeName = attempt.grade ?? '?';
     final gradeColor = _getGradeColor(ref, gradeName);
     final subjectName = attempt.subject?.subjectName ?? 'Unnamed Subject';
@@ -273,7 +290,7 @@ class SemesterView extends ConsumerWidget {
     return Padding(
       padding: AppDimensions.paddingScreen,
       child: Container(
-        decoration: AppDecorations.card,
+        decoration: AppDecorations.cardOf(context),
         padding: AppDimensions.paddingCard,
         child: Row(
           children: [
@@ -286,7 +303,7 @@ class SemesterView extends ConsumerWidget {
                 gradeName,
                 style: const TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
-                  color: AppColors.onPrimary,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -298,11 +315,11 @@ class SemesterView extends ConsumerWidget {
                 children: [
                   Text(
                     subjectName,
-                    style: AppTextStyles.titleMedium,
+                    style: textTheme.titleMedium,
                   ),
                   Text(
                     '${attempt.credits.toStringAsFixed(0)} Credits',
-                    style: AppTextStyles.bodySmall,
+                    style: textTheme.bodySmall,
                   ),
                 ],
               ),
@@ -310,7 +327,7 @@ class SemesterView extends ConsumerWidget {
 
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -326,7 +343,7 @@ class SemesterView extends ConsumerWidget {
 
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
               onPressed: () async {
                 await deleteSubjectAttempt(ref, attempt);
               },
@@ -338,35 +355,30 @@ class SemesterView extends ConsumerWidget {
   }
 
   void _confirmDeleteSemesterDialog(BuildContext context, WidgetRef ref) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppDimensions.borderRadiusMd,
-          ),
-          title: const Text(
-            'Delete Semester?',
-            style: AppTextStyles.headlineSmall,
-          ),
+          title: const Text('Delete Semester?'),
           content: Text(
             'Are you sure you want to delete "${semester.name}"? This will permanently remove this semester and all its subject entries.',
-            style: AppTextStyles.bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Cancel',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: c.textSecondary),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: AppColors.onError,
-                minimumSize: const Size(80, 36),
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
+                minimumSize: const Size(80, 38),
               ),
               onPressed: () async {
                 try {

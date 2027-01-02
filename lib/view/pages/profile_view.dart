@@ -14,18 +14,19 @@ class ProfileView extends ConsumerWidget {
     final cumulativeGpa = cumulativeResult.gpa;
     final totalCredits = cumulativeResult.totalCredits;
 
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Profile', style: AppTextStyles.headlineMedium),
-        elevation: 0,
-        backgroundColor: AppColors.background,
+        title: Text('Profile', style: textTheme.headlineMedium),
       ),
       body: SingleChildScrollView(
         padding: AppDimensions.paddingScreenAll,
         child: Column(
           children: [
-            // User Avatar & Name Header (matches reference design)
+            // User Avatar & Name Header
             Center(
               child: Column(
                 children: [
@@ -35,19 +36,20 @@ class ProfileView extends ConsumerWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Avatar with glowing neon ring
+                        // Avatar with accent glowing ring
                         Container(
                           width: 114,
                           height: 114,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: const Color(0xFF6B42FF),
+                              color: colorScheme.primary,
                               width: 3.5,
                             ),
-                            boxShadow: const [
+                            boxShadow: [
                               BoxShadow(
-                                color: Color(0x666B42FF),
+                                color: colorScheme.primary
+                                    .withValues(alpha: context.isDarkMode ? 0.42 : 0.25),
                                 blurRadius: 24,
                                 spreadRadius: 3,
                               ),
@@ -59,11 +61,11 @@ class ProfileView extends ConsumerWidget {
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
-                                  color: AppColors.surfaceVariant,
-                                  child: const Icon(
+                                  color: c.surfaceVariant,
+                                  child: Icon(
                                     Icons.person_rounded,
                                     size: 56,
-                                    color: AppColors.onPrimary,
+                                    color: c.textSecondary,
                                   ),
                                 );
                               },
@@ -79,24 +81,24 @@ class ProfileView extends ConsumerWidget {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E2E),
+                              color: c.surfaceVariant,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFF2E2E42),
+                                color: c.border,
                                 width: 1.5,
                               ),
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
-                                  color: Color(0x40000000),
+                                  color: c.shadow,
                                   blurRadius: 6,
-                                  offset: Offset(0, 2),
+                                  offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.edit,
                               size: 16,
-                              color: Colors.white,
+                              color: c.textPrimary,
                             ),
                           ),
                         ),
@@ -107,13 +109,13 @@ class ProfileView extends ConsumerWidget {
                   const SizedBox(height: AppDimensions.lg),
 
                   // Name
-                  const Text(
+                  Text(
                     'Alex Rivera',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textWhite,
+                      color: c.textPrimary,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -121,25 +123,25 @@ class ProfileView extends ConsumerWidget {
                   const SizedBox(height: AppDimensions.xxs),
 
                   // Major
-                  const Text(
+                  Text(
                     'Computer Science Major',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF3E64FF),
+                      color: colorScheme.primary,
                     ),
                   ),
 
                   const SizedBox(height: AppDimensions.xs),
 
                   // University & Class
-                  const Text(
+                  Text(
                     'Stanford University • Class of 2025',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: c.textSecondary,
                     ),
                   ),
                 ],
@@ -153,34 +155,39 @@ class ProfileView extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _metricTile(
+                    context: context,
                     label: 'Cumulative GPA',
                     value: cumulativeGpa.toStringAsFixed(2),
-                    color: AppColors.primaryLight,
+                    color: colorScheme.primary,
                   ),
                 ),
                 const SizedBox(width: AppDimensions.md),
                 Expanded(
                   child: semestersAsync.when(
                     data: (semesters) => _metricTile(
+                      context: context,
                       label: 'Semesters',
                       value: semesters.length.toString(),
-                      color: AppColors.secondary,
+                      color: colorScheme.secondary,
                     ),
                     loading: () => _metricTile(
+                      context: context,
                       label: 'Semesters',
                       value: '...',
-                      color: AppColors.secondary,
+                      color: colorScheme.secondary,
                     ),
                     error: (err, stack) => _metricTile(
+                      context: context,
                       label: 'Semesters',
                       value: '0',
-                      color: AppColors.secondary,
+                      color: colorScheme.secondary,
                     ),
                   ),
                 ),
                 const SizedBox(width: AppDimensions.md),
                 Expanded(
                   child: _metricTile(
+                    context: context,
                     label: 'Credits',
                     value: totalCredits.toStringAsFixed(0),
                     color: AppColors.success,
@@ -193,20 +200,20 @@ class ProfileView extends ConsumerWidget {
 
             // Academic Information Section
             Container(
-              decoration: AppDecorations.card,
+              decoration: AppDecorations.cardOf(context),
               padding: AppDimensions.paddingCard,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Academic Details', style: AppTextStyles.titleMedium),
+                  Text('Academic Details', style: textTheme.titleMedium),
                   const SizedBox(height: AppDimensions.md),
-                  _infoRow(Icons.school_outlined, 'Degree', 'Undergraduate'),
-                  const Divider(color: AppColors.borderSubtle, height: AppDimensions.lg),
-                  _infoRow(Icons.domain_outlined, 'Department', 'Faculty of Computing'),
-                  const Divider(color: AppColors.borderSubtle, height: AppDimensions.lg),
-                  _infoRow(Icons.calendar_today_outlined, 'Academic Year', '2024 / 2025'),
-                  const Divider(color: AppColors.borderSubtle, height: AppDimensions.lg),
-                  _infoRow(Icons.star_outline_rounded, 'Target CGPA', '3.80 / 4.00'),
+                  _infoRow(context, Icons.school_outlined, 'Degree', 'Undergraduate'),
+                  Divider(color: c.borderSubtle, height: AppDimensions.lg),
+                  _infoRow(context, Icons.domain_outlined, 'Department', 'Faculty of Computing'),
+                  Divider(color: c.borderSubtle, height: AppDimensions.lg),
+                  _infoRow(context, Icons.calendar_today_outlined, 'Academic Year', '2024 / 2025'),
+                  Divider(color: c.borderSubtle, height: AppDimensions.lg),
+                  _infoRow(context, Icons.star_outline_rounded, 'Target CGPA', '3.80 / 4.00'),
                 ],
               ),
             ),
@@ -215,11 +222,12 @@ class ProfileView extends ConsumerWidget {
 
             // Profile Actions
             Container(
-              decoration: AppDecorations.card,
+              decoration: AppDecorations.cardOf(context),
               padding: AppDimensions.paddingCard,
               child: Column(
                 children: [
                   _actionTile(
+                    context: context,
                     icon: Icons.badge_outlined,
                     title: 'Student ID & Details',
                     onTap: () {
@@ -229,8 +237,9 @@ class ProfileView extends ConsumerWidget {
                       );
                     },
                   ),
-                  const Divider(color: AppColors.borderSubtle, height: AppDimensions.lg),
+                  Divider(color: c.borderSubtle, height: AppDimensions.lg),
                   _actionTile(
+                    context: context,
                     icon: Icons.file_download_outlined,
                     title: 'Export Academic Record',
                     onTap: () {
@@ -251,18 +260,28 @@ class ProfileView extends ConsumerWidget {
     );
   }
 
-  Widget _metricTile({required String label, required String value, required Color color}) {
+  Widget _metricTile({
+    required BuildContext context,
+    required String label,
+    required String value,
+    required Color color,
+  }) {
+    final c = context.appColors;
+
     return Container(
-      decoration: AppDecorations.statTile,
-      padding: AppDimensions.paddingAllSm,
+      decoration: AppDecorations.cardOf(context),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppDimensions.md,
+        horizontal: AppDimensions.sm,
+      ),
       child: Column(
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -281,19 +300,35 @@ class ProfileView extends ConsumerWidget {
     );
   }
 
-  Widget _infoRow(IconData icon, String label, String value) {
+  Widget _infoRow(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+
     return Row(
       children: [
-        Icon(icon, size: AppDimensions.iconSm, color: AppColors.secondary),
+        Icon(icon, size: AppDimensions.iconSm, color: colorScheme.primary),
         const SizedBox(width: AppDimensions.md),
-        Text(label, style: AppTextStyles.bodyMedium),
+        Text(label, style: textTheme.bodyMedium),
         const Spacer(),
-        Text(value, style: AppTextStyles.titleSmall),
+        Text(value, style: textTheme.titleSmall),
       ],
     );
   }
 
-  Widget _actionTile({required IconData icon, required String title, required VoidCallback onTap}) {
+  Widget _actionTile({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: AppDimensions.borderRadiusSm,
@@ -301,11 +336,15 @@ class ProfileView extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: AppDimensions.xs),
         child: Row(
           children: [
-            Icon(icon, size: AppDimensions.iconMd, color: AppColors.primaryLight),
+            Icon(icon, size: AppDimensions.iconMd, color: colorScheme.primary),
             const SizedBox(width: AppDimensions.md),
-            Text(title, style: AppTextStyles.bodyLarge),
+            Text(title, style: context.textTheme.bodyLarge),
             const Spacer(),
-            const Icon(Icons.arrow_forward_ios, size: AppDimensions.iconXs, color: AppColors.textSecondary),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: AppDimensions.iconXs,
+              color: c.textSecondary,
+            ),
           ],
         ),
       ),

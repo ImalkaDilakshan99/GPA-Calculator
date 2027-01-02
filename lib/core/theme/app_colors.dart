@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// Centralized color palette for the GPA Calculator application.
+/// Centralized color constants for the GPA Calculator application.
 ///
-/// Source of truth derived from the design system palette:
-/// - Primary: #2B2BEE
-/// - Secondary: #A5A5FF
-/// - Tertiary: #9F2100
-/// - Neutral: #777683
-/// - Background: #12131C
-/// - Surface: #1F1F29
-/// - Surface Container / Variant: #292934
+/// Dynamic brand/accent colors are generated via `AccentPalette` and
+/// `AppTheme.buildLightTheme` / `AppTheme.buildDarkTheme`.
+/// Surface, border, and text tokens are surfaced to widgets through
+/// `AppSurfaceColors` (`context.appColors`).
 abstract final class AppColors {
-  // ── Brand / Core Palette ───────────────────────────────────────────
-  static const Color primary = Color(0xFF2B2BEE);
-  static const Color primaryLight = Color(0xFFC0C1FF);
-  static const Color primaryDark = Color(0xFF0A00AB);
+  // ── Default Brand / Legacy Constants ───────────────────────────────
+  static const Color primary = Color(0xFF3B82F6);
+  static const Color primaryLight = Color(0xFF93C5FD);
+  static const Color primaryDark = Color(0xFF1D4ED8);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   static const Color secondary = Color(0xFFA5A5FF);
@@ -27,21 +23,33 @@ abstract final class AppColors {
   static const Color tertiaryDark = Color(0xFF621100);
   static const Color onTertiary = Color(0xFFFFFFFF);
 
-  // ── Background & Surfaces (Dark) ───────────────────────────────────
+  // ── Background & Surfaces (Dark — Deep Navy Design Identity) ──────
+  static const Color darkScaffold = Color(0xFF0F111E);
+  static const Color darkCard = Color(0xFF171A2B);
+  static const Color darkSurfaceAlt = Color(0xFF1B1E30);
+  static const Color darkBorder = Color(0xFF262B42);
+  static const Color darkBorderSubtle = Color(0xFF22263C);
+  static const Color darkTextSecondary = Color(0xFF8E9BAE);
+  static const Color darkTextMuted = Color(0xFF6F7D95);
+  static const Color darkProgressTrack = Color(0xFF1E2238);
+
   static const Color background = Color(0xFF12131C);
   static const Color surface = Color(0xFF1F1F29);
   static const Color surfaceVariant = Color(0xFF292934);
-  static const Color surfaceElevated = Color(0xFF323240);
+  static const Color surfaceElevated = Color(0xFF23273E);
 
   // ── Background & Surfaces (Light) ──────────────────────────────────
-  static const Color lightBackground = Color(0xFFF5F6FB);
+  static const Color lightBackground = Color(0xFFF4F6FA);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceVariant = Color(0xFFECEEF6);
-  static const Color lightSurfaceElevated = Color(0xFFE3E6F1);
-  static const Color lightBorder = Color(0xFFD6D9E6);
-  static const Color lightTextPrimary = Color(0xFF1A1B26);
-  static const Color lightTextSecondary = Color(0xFF5C5E6E);
-  static const Color lightTextMuted = Color(0xFF8A8C9C);
+  static const Color lightSurfaceVariant = Color(0xFFEEF1F7);
+  static const Color lightSurfaceElevated = Color(0xFFE4E8F2);
+  static const Color lightBorder = Color(0xFFD5DCEB);
+  static const Color lightBorderSubtle = Color(0xFFE4E9F3);
+  static const Color lightTextPrimary = Color(0xFF121629);
+  static const Color lightTextSecondary = Color(0xFF525E75);
+  static const Color lightTextMuted = Color(0xFF738096);
+  static const Color lightTextDisabled = Color(0xFF9BA5B7);
+  static const Color lightProgressTrack = Color(0xFFE1E7F2);
 
   // ── Neutral & Borders ──────────────────────────────────────────────
   static const Color neutral = Color(0xFF777683);
@@ -60,14 +68,17 @@ abstract final class AppColors {
   static const Color textInverted = Color(0xFF12131C);
 
   // ── Semantic / Functional (GPA Status & Grades) ────────────────────
-  static const Color success = Color(0xFF4CAF50);
-  static const Color successLight = Color(0xFF66BB6A);
-  static const Color info = Color(0xFF2196F3);
-  static const Color infoLight = Color(0xFF42A5F5);
-  static const Color warning = Color(0xFFFF9800);
-  static const Color warningLight = Color(0xFFFFA726);
-  static const Color error = Color(0xFFF44336);
+  static const Color success = Color(0xFF10B981);
+  static const Color successLight = Color(0xFF34D399);
+  static const Color successDark = Color(0xFF047857);
+  static const Color info = Color(0xFF3B82F6);
+  static const Color infoLight = Color(0xFF60A5FA);
+  static const Color infoDark = Color(0xFF1D4ED8);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color warningLight = Color(0xFFFBBF24);
+  static const Color warningDark = Color(0xFFB45309);
+  static const Color error = Color(0xFFEF4444);
+  static const Color errorDark = Color(0xFFB91C1C);
   static const Color onError = Color(0xFFFFFFFF);
   static const Color gradeF = Color(0xFF212121);
 }
-

@@ -146,15 +146,15 @@ class _AppToastWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
-    final accent = type.accentColor;
+    final isDark = context.isDarkMode;
+    final c = context.appColors;
+    final accent = type == AppNotificationType.info
+        ? context.colorScheme.primary
+        : type.accentColor;
 
-    final surface = isDark ? AppColors.surfaceElevated : AppColors.lightSurface;
-    final textPrimary =
-        isDark ? AppColors.textPrimary : AppColors.lightTextPrimary;
-    final textSecondary =
-        isDark ? AppColors.textSecondary : AppColors.lightTextSecondary;
+    final surface = isDark ? c.surfaceElevated : c.surface;
+    final textPrimary = c.textPrimary;
+    final textSecondary = c.textSecondary;
 
     final background = Color.alphaBlend(
       accent.withValues(alpha: isDark ? 0.16 : 0.09),

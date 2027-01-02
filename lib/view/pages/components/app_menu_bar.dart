@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 
 /// Floating capsule menu bar hosting Dashboard, Profile, and Settings destinations.
-/// Designed according to the application's centralized design system.
+/// Adapts dynamically to Light Mode, Dark Mode, and the active Accent Palette.
 class AppMenuBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
@@ -23,24 +23,27 @@ class AppMenuBar extends StatelessWidget {
         ),
         child: Container(
           height: 64,
-          decoration: AppDecorations.navBar,
+          decoration: AppDecorations.navBarOf(context),
           padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(
+                context: context,
                 index: 0,
                 icon: Icons.dashboard_rounded,
                 unselectedIcon: Icons.dashboard_outlined,
                 label: 'Dashboard',
               ),
               _buildNavItem(
+                context: context,
                 index: 1,
                 icon: Icons.person_rounded,
                 unselectedIcon: Icons.person_outline_rounded,
                 label: 'Profile',
               ),
               _buildNavItem(
+                context: context,
                 index: 2,
                 icon: Icons.settings_rounded,
                 unselectedIcon: Icons.settings_outlined,
@@ -54,12 +57,15 @@ class AppMenuBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required int index,
     required IconData icon,
     required IconData unselectedIcon,
     required String label,
   }) {
     final isSelected = currentIndex == index;
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
 
     return InkWell(
       onTap: () => onItemSelected(index),
@@ -71,24 +77,24 @@ class AppMenuBar extends StatelessWidget {
           horizontal: isSelected ? AppDimensions.lg : AppDimensions.md,
           vertical: AppDimensions.sm,
         ),
-        decoration: isSelected ? AppDecorations.navBarActiveItem : null,
+        decoration: isSelected ? AppDecorations.navBarActiveItemOf(context) : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               isSelected ? icon : unselectedIcon,
               size: AppDimensions.iconMd,
-              color: isSelected ? AppColors.onPrimary : AppColors.textSecondary,
+              color: isSelected ? colorScheme.onPrimary : c.textSecondary,
             ),
             if (isSelected) ...[
               const SizedBox(width: AppDimensions.xs),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.onPrimary,
+                  color: colorScheme.onPrimary,
                 ),
               ),
             ],
@@ -98,4 +104,3 @@ class AppMenuBar extends StatelessWidget {
     );
   }
 }
-

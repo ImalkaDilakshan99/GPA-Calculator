@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:math';
+
+import 'package:flutter/material.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 
 /// Helper model encapsulating dynamic colors and label for each GPA range.
@@ -35,20 +36,24 @@ class GPACircularProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = context.isDarkMode;
+
     final range = (maxGpa - minGpa).abs();
     final percentage = gpa <= 0.0
         ? 0.0
         : (isHigherBetter
-            ? (range > 0 ? (gpa - minGpa) / range : 0.0)
-            : (range > 0 ? (maxGpa - gpa) / range : 0.0))
+                ? (range > 0 ? (gpa - minGpa) / range : 0.0)
+                : (range > 0 ? (maxGpa - gpa) / range : 0.0))
             .clamp(0.0, 1.0);
     final theme = _getGpaTheme(
       gpa,
       maxGpa,
       minGpa: minGpa,
       isHigherBetter: isHigherBetter,
+      isDark: isDark,
+      primaryAccent: context.colorScheme.primary,
     );
-    const trackColor = Color(0xFF1E2238); // Dark navy/slate track
 
     return SizedBox(
       width: 210,
@@ -61,7 +66,7 @@ class GPACircularProgressBar extends StatelessWidget {
             size: const Size(210, 210),
             painter: CircularProgressPainter(
               percentage: percentage,
-              backgroundColor: trackColor,
+              backgroundColor: c.progressTrack,
               progressColor: theme.arcColor,
               strokeWidth: 14.0,
             ),
@@ -72,13 +77,13 @@ class GPACircularProgressBar extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'TOTAL CGPA',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTextStyles.fontFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF7A889B),
+                  color: c.textMuted,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -88,11 +93,11 @@ class GPACircularProgressBar extends StatelessWidget {
               // GPA Value
               Text(
                 gpa.toStringAsFixed(2),
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
                   fontSize: 50,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: c.textPrimary,
                   letterSpacing: -1.0,
                 ),
               ),
@@ -124,19 +129,21 @@ class GPACircularProgressBar extends StatelessWidget {
     );
   }
 
-  /// Returns dynamic colors and labels mapped to the GPA performance tier.
+  /// Returns theme-aware colors and labels mapped to the GPA performance tier.
   static _GpaTheme _getGpaTheme(
     double gpa,
     double maxGpa, {
     double minGpa = 0.0,
     bool isHigherBetter = true,
+    required bool isDark,
+    required Color primaryAccent,
   }) {
     if (gpa <= 0) {
-      return const _GpaTheme(
-        arcColor: Color(0xFF64748B),
-        pillBg: Color(0xFF181C26),
-        pillBorder: Color(0xFF2A3142),
-        pillText: Color(0xFF94A3B8),
+      return _GpaTheme(
+        arcColor: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+        pillBg: isDark ? const Color(0xFF181C26) : const Color(0xFFEEF2F7),
+        pillBorder: isDark ? const Color(0xFF2A3142) : const Color(0xFFD5DCEB),
+        pillText: isDark ? const Color(0xFF94A3B8) : const Color(0xFF525E75),
         label: 'No Grades Yet',
       );
     }
@@ -151,47 +158,47 @@ class GPACircularProgressBar extends StatelessWidget {
 
     if (ratio >= 0.925) {
       // 3.70 - 4.00 on a 4.0 scale: High Distinction (Emerald Green)
-      return const _GpaTheme(
-        arcColor: Color(0xFF10B981),
-        pillBg: Color(0xFF0D2818),
-        pillBorder: Color(0xFF134E2E),
-        pillText: Color(0xFF34D399),
+      return _GpaTheme(
+        arcColor: const Color(0xFF10B981),
+        pillBg: isDark ? const Color(0xFF0D2818) : const Color(0xFFD1FAE5),
+        pillBorder: isDark ? const Color(0xFF134E2E) : const Color(0xFF6EE7B7),
+        pillText: isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
         label: 'High Distinction',
       );
     } else if (ratio >= 0.825) {
-      // 3.30 - 3.69 on a 4.0 scale: Distinction (Electric Blue)
-      return const _GpaTheme(
-        arcColor: Color(0xFF2E5BFF),
-        pillBg: Color(0xFF141D45),
-        pillBorder: Color(0xFF1D2C6A),
-        pillText: Color(0xFF3861FB),
+      // 3.30 - 3.69 on a 4.0 scale: Distinction (Active Accent Palette)
+      return _GpaTheme(
+        arcColor: primaryAccent,
+        pillBg: primaryAccent.withValues(alpha: isDark ? 0.18 : 0.12),
+        pillBorder: primaryAccent.withValues(alpha: isDark ? 0.45 : 0.35),
+        pillText: primaryAccent,
         label: 'Distinction',
       );
     } else if (ratio >= 0.675) {
       // 2.70 - 3.29 on a 4.0 scale: Credit (Cyan / Aqua)
-      return const _GpaTheme(
-        arcColor: Color(0xFF06B6D4),
-        pillBg: Color(0xFF082730),
-        pillBorder: Color(0xFF0E4352),
-        pillText: Color(0xFF22D3EE),
+      return _GpaTheme(
+        arcColor: const Color(0xFF06B6D4),
+        pillBg: isDark ? const Color(0xFF082730) : const Color(0xFFCFFAFE),
+        pillBorder: isDark ? const Color(0xFF0E4352) : const Color(0xFF67E8F9),
+        pillText: isDark ? const Color(0xFF22D3EE) : const Color(0xFF0E7490),
         label: 'Credit',
       );
     } else if (ratio >= 0.50) {
       // 2.00 - 2.69 on a 4.0 scale: Pass (Amber Orange)
-      return const _GpaTheme(
-        arcColor: Color(0xFFF59E0B),
-        pillBg: Color(0xFF2A1C08),
-        pillBorder: Color(0xFF54360B),
-        pillText: Color(0xFFFBBF24),
+      return _GpaTheme(
+        arcColor: const Color(0xFFF59E0B),
+        pillBg: isDark ? const Color(0xFF2A1C08) : const Color(0xFFFEF3C7),
+        pillBorder: isDark ? const Color(0xFF54360B) : const Color(0xFFFCD34D),
+        pillText: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
         label: 'Pass',
       );
     } else {
       // < 2.00 on a 4.0 scale: Needs Improvement (Coral Red)
-      return const _GpaTheme(
-        arcColor: Color(0xFFEF4444),
-        pillBg: Color(0xFF2B1012),
-        pillBorder: Color(0xFF571D21),
-        pillText: Color(0xFFF87171),
+      return _GpaTheme(
+        arcColor: const Color(0xFFEF4444),
+        pillBg: isDark ? const Color(0xFF2B1012) : const Color(0xFFFEE2E2),
+        pillBorder: isDark ? const Color(0xFF571D21) : const Color(0xFFFCA5A5),
+        pillText: isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C),
         label: 'Needs Improvement',
       );
     }
@@ -246,5 +253,6 @@ class CircularProgressPainter extends CustomPainter {
   @override
   bool shouldRepaint(CircularProgressPainter oldDelegate) =>
       oldDelegate.percentage != percentage ||
-      oldDelegate.progressColor != progressColor;
+      oldDelegate.progressColor != progressColor ||
+      oldDelegate.backgroundColor != backgroundColor;
 }

@@ -4,6 +4,7 @@ import 'package:gpa_calculator/core/notifications/app_notifications.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/view/pages/grading_scale_management_view.dart';
 import 'package:gpa_calculator/viewModels/dashboard_view_model.dart';
+import 'package:gpa_calculator/viewModels/theme_view_model.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -11,36 +12,43 @@ class SettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeScale = ref.watch(activeGradingScaleProvider);
+    final themeSettings = ref.watch(themeSettingsProvider);
+    final themeNotifier = ref.read(themeSettingsProvider.notifier);
+
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+    final accentTextColor =
+        themeSettings.accentPalette.accentFor(context.theme.brightness);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Settings', style: AppTextStyles.headlineMedium),
-        elevation: 0,
-        backgroundColor: AppColors.background,
+        title: Text('Settings', style: textTheme.headlineMedium),
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         padding: AppDimensions.paddingScreenAll,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Section 1: Grading Scale
-            const Text('Grading System', style: AppTextStyles.titleMedium),
+            Text('Grading System', style: textTheme.titleMedium),
             const SizedBox(height: AppDimensions.sm),
             Container(
-              decoration: AppDecorations.card,
+              decoration: AppDecorations.cardOf(context),
               padding: AppDimensions.paddingCard,
               child: Column(
                 children: [
                   _settingTile(
+                    context: context,
                     icon: Icons.grade_outlined,
                     title: 'GPA Grading Scale',
                     subtitle: activeScale.name,
                     trailing: Text(
                       '${activeScale.maximumGpa.toStringAsFixed(1)} Max',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
-                        color: AppColors.secondary,
+                        color: accentTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -48,16 +56,18 @@ class SettingsView extends ConsumerWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const GradingScaleManagementView(),
+                          builder: (context) =>
+                              const GradingScaleManagementView(),
                         ),
                       );
                     },
                   ),
-                  const Divider(
-                    color: AppColors.borderSubtle,
+                  Divider(
+                    color: c.borderSubtle,
                     height: AppDimensions.lg,
                   ),
                   _settingTile(
+                    context: context,
                     icon: Icons.calculate_outlined,
                     title: 'GPA Calculation Mode',
                     subtitle: 'Weighted by Course Credit Hours',
@@ -76,43 +86,90 @@ class SettingsView extends ConsumerWidget {
 
             const SizedBox(height: AppDimensions.xxl),
 
-            // Section 2: Appearance & Theme
-            const Text('Appearance', style: AppTextStyles.titleMedium),
+            // Section 2: Appearance & Theme Customization
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Appearance', style: textTheme.titleMedium),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${_modeLabel(themeSettings.themeMode)} • ${themeSettings.accentPalette.label}',
+                    style: TextStyle(
+                      fontFamily: AppTextStyles.fontFamily,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: accentTextColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppDimensions.sm),
             Container(
-              decoration: AppDecorations.card,
-              padding: AppDimensions.paddingCard,
+              decoration: AppDecorations.cardOf(context),
+              padding: const EdgeInsets.all(AppDimensions.lg),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _settingTile(
-                    icon: Icons.dark_mode_outlined,
-                    title: 'Theme',
-                    subtitle: 'Dark Mode (Centralized Design System)',
-                    trailing: const Text(
-                      'Dark',
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        color: AppColors.primaryLight,
-                        fontWeight: FontWeight.bold,
+                  // Appearance Mode Selector
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.contrast_rounded,
+                        size: AppDimensions.iconSm,
+                        color: accentTextColor,
                       ),
-                    ),
+                      const SizedBox(width: AppDimensions.sm),
+                      Text('Theme Mode', style: textTheme.titleSmall),
+                    ],
                   ),
-                  const Divider(
-                    color: AppColors.borderSubtle,
-                    height: AppDimensions.lg,
+                  const SizedBox(height: AppDimensions.md),
+                  _AppearanceModeSelector(
+                    selectedMode: themeSettings.themeMode,
+                    onModeSelected: themeNotifier.setThemeMode,
                   ),
-                  _settingTile(
-                    icon: Icons.palette_outlined,
-                    title: 'Accent Palette',
-                    subtitle: 'Primary #2B2BEE • Secondary #A5A5FF',
-                    trailing: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
+
+                  Divider(
+                    color: c.borderSubtle,
+                    height: AppDimensions.xxl,
+                  ),
+
+                  // Accent Palette Selector
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.palette_outlined,
+                            size: AppDimensions.iconSm,
+                            color: accentTextColor,
+                          ),
+                          const SizedBox(width: AppDimensions.sm),
+                          Text('Accent Palette', style: textTheme.titleSmall),
+                        ],
                       ),
-                    ),
+                      Text(
+                        themeSettings.accentPalette.hexCode,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: c.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppDimensions.md),
+                  _AccentPaletteSelector(
+                    selectedPalette: themeSettings.accentPalette,
+                    onPaletteSelected: themeNotifier.setAccentPalette,
                   ),
                 ],
               ),
@@ -121,18 +178,19 @@ class SettingsView extends ConsumerWidget {
             const SizedBox(height: AppDimensions.xxl),
 
             // Section 3: Data Management
-            const Text('Data Management', style: AppTextStyles.titleMedium),
+            Text('Data Management', style: textTheme.titleMedium),
             const SizedBox(height: AppDimensions.sm),
             Container(
-              decoration: AppDecorations.card,
+              decoration: AppDecorations.cardOf(context),
               padding: AppDimensions.paddingCard,
               child: Column(
                 children: [
                   _settingTile(
+                    context: context,
                     icon: Icons.restart_alt_outlined,
                     title: 'Reset Semester Data',
                     subtitle: 'Clear all semesters and subject entries',
-                    titleColor: AppColors.error,
+                    titleColor: colorScheme.error,
                     onTap: () => _confirmResetDialog(context, ref),
                   ),
                 ],
@@ -142,23 +200,25 @@ class SettingsView extends ConsumerWidget {
             const SizedBox(height: AppDimensions.xxl),
 
             // Section 4: About
-            const Text('About', style: AppTextStyles.titleMedium),
+            Text('About', style: textTheme.titleMedium),
             const SizedBox(height: AppDimensions.sm),
             Container(
-              decoration: AppDecorations.card,
+              decoration: AppDecorations.cardOf(context),
               padding: AppDimensions.paddingCard,
               child: Column(
                 children: [
                   _settingTile(
+                    context: context,
                     icon: Icons.info_outline,
                     title: 'App Version',
                     subtitle: 'GPA Calculator v0.1.0',
                   ),
-                  const Divider(
-                    color: AppColors.borderSubtle,
+                  Divider(
+                    color: c.borderSubtle,
                     height: AppDimensions.lg,
                   ),
                   _settingTile(
+                    context: context,
                     icon: Icons.architecture,
                     title: 'Architecture',
                     subtitle: 'MVVM with Riverpod & Drift (SQLite)',
@@ -174,7 +234,16 @@ class SettingsView extends ConsumerWidget {
     );
   }
 
+  static String _modeLabel(ThemeMode mode) {
+    return switch (mode) {
+      ThemeMode.light => 'Light',
+      ThemeMode.dark => 'Dark',
+      ThemeMode.system => 'System',
+    };
+  }
+
   Widget _settingTile({
+    required BuildContext context,
     required IconData icon,
     required String title,
     String? subtitle,
@@ -182,6 +251,9 @@ class SettingsView extends ConsumerWidget {
     Color? titleColor,
     VoidCallback? onTap,
   }) {
+    final c = context.appColors;
+    final accentColor = context.colorScheme.secondary;
+
     return InkWell(
       onTap: onTap,
       borderRadius: AppDimensions.borderRadiusSm,
@@ -192,7 +264,7 @@ class SettingsView extends ConsumerWidget {
             Icon(
               icon,
               size: AppDimensions.iconMd,
-              color: titleColor ?? AppColors.secondary,
+              color: titleColor ?? accentColor,
             ),
             const SizedBox(width: AppDimensions.md),
             Expanded(
@@ -201,13 +273,18 @@ class SettingsView extends ConsumerWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.bodyLarge.copyWith(
-                      color: titleColor ?? AppColors.textPrimary,
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      color: titleColor ?? c.textPrimary,
                     ),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle, style: AppTextStyles.bodySmall),
+                    Text(
+                      subtitle,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -220,35 +297,30 @@ class SettingsView extends ConsumerWidget {
   }
 
   void _confirmResetDialog(BuildContext context, WidgetRef ref) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppDimensions.borderRadiusMd,
-          ),
-          title: const Text(
-            'Reset All Data?',
-            style: AppTextStyles.headlineSmall,
-          ),
+          title: const Text('Reset All Data?'),
           content: const Text(
             'This will permanently delete all added semesters and subject entries from the database.',
-            style: AppTextStyles.bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Cancel',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: c.textSecondary),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: AppColors.onError,
-                minimumSize: const Size(80, 36),
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
+                minimumSize: const Size(80, 38),
               ),
               onPressed: () async {
                 try {
@@ -274,6 +346,224 @@ class SettingsView extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Three-option appearance mode selector (Light, Dark, System).
+class _AppearanceModeSelector extends StatelessWidget {
+  const _AppearanceModeSelector({
+    required this.selectedMode,
+    required this.onModeSelected,
+  });
+
+  final ThemeMode selectedMode;
+  final ValueChanged<ThemeMode> onModeSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    const options = [
+      (mode: ThemeMode.light, label: 'Light', icon: Icons.light_mode_rounded),
+      (mode: ThemeMode.dark, label: 'Dark', icon: Icons.dark_mode_rounded),
+      (
+        mode: ThemeMode.system,
+        label: 'System',
+        icon: Icons.brightness_auto_rounded,
+      ),
+    ];
+
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
+    return Row(
+      children: [
+        for (int i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppDimensions.sm),
+          Expanded(
+            child: _ModeOptionCard(
+              label: options[i].label,
+              icon: options[i].icon,
+              isSelected: selectedMode == options[i].mode,
+              onTap: () => onModeSelected(options[i].mode),
+              surfaces: c,
+              colorScheme: colorScheme,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ModeOptionCard extends StatelessWidget {
+  const _ModeOptionCard({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+    required this.surfaces,
+    required this.colorScheme,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final AppSurfaceColors surfaces;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '$label theme mode',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOutCubic,
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? colorScheme.primaryContainer
+                  : surfaces.surfaceVariant,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSelected ? colorScheme.primary : surfaces.borderSubtle,
+                width: isSelected ? 1.8 : 1,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 22,
+                  color: isSelected
+                      ? colorScheme.primary
+                      : surfaces.textSecondary,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected
+                        ? colorScheme.primary
+                        : surfaces.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Four circular swatches for selecting the active [AccentPalette].
+class _AccentPaletteSelector extends StatelessWidget {
+  const _AccentPaletteSelector({
+    required this.selectedPalette,
+    required this.onPaletteSelected,
+  });
+
+  final AccentPalette selectedPalette;
+  final ValueChanged<AccentPalette> onPaletteSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: AccentPalette.values.map((palette) {
+        final isSelected = palette == selectedPalette;
+        return Expanded(
+          child: Semantics(
+            button: true,
+            selected: isSelected,
+            label: '${palette.label} accent color',
+            child: InkWell(
+              onTap: () => onPaletteSelected(palette),
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeInOutCubic,
+                      width: 50,
+                      height: 50,
+                      padding: EdgeInsets.all(isSelected ? 3.5 : 0),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? palette.seedColor
+                              : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeInOutCubic,
+                        decoration: BoxDecoration(
+                          color: palette.seedColor,
+                          shape: BoxShape.circle,
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: palette.seedColor
+                                        .withValues(alpha: 0.42),
+                                    blurRadius: 12,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          child: isSelected
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  key: ValueKey('selected'),
+                                  color: Colors.white,
+                                  size: 22,
+                                )
+                              : const SizedBox.shrink(key: ValueKey('idle')),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      palette.label,
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected
+                            ? palette.accentFor(context.theme.brightness)
+                            : c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

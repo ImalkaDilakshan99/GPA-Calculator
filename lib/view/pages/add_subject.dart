@@ -60,6 +60,10 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+
     final semestersAsync = ref.watch(semestersStreamProvider);
     final availableGrades = ref.watch(activeGradeDefinitionsProvider);
 
@@ -80,7 +84,6 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
       if (selectedSemester == null && targetSemesterId != null) {
         final match = semesters.where((s) => s.id == targetSemesterId);
         if (match.isNotEmpty) {
-          // Use addPostFrameCallback to avoid setState during build
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && selectedSemester == null) {
               setState(() => selectedSemester = match.first);
@@ -93,8 +96,8 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.isEditing ? "Edit Subject" : "Add Subject",
-          style: AppTextStyles.headlineSmall,
+          widget.isEditing ? 'Edit Subject' : 'Add Subject',
+          style: textTheme.headlineSmall,
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -102,7 +105,7 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            _heroBox(),
+            _heroBox(context),
 
             const SizedBox(height: AppDimensions.md),
 
@@ -116,7 +119,7 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                     TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
-                        hintText: "Subject Name",
+                        hintText: 'Subject Name',
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
@@ -130,7 +133,7 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
 
                     // Fields for credits
                     Container(
-                      decoration: AppDecorations.counterBox,
+                      decoration: AppDecorations.counterBoxOf(context),
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppDimensions.sm,
                         vertical: AppDimensions.xs,
@@ -142,8 +145,8 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                             iconSize: AppDimensions.iconXl,
                             icon: const Icon(Icons.remove),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.onPrimary,
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
                             ),
                             onPressed: () {
                               setState(() {
@@ -158,11 +161,11 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                             children: [
                               Text(
                                 credits.toString(),
-                                style: AppTextStyles.displayLarge,
+                                style: textTheme.displayLarge,
                               ),
-                              const Text(
+                              Text(
                                 'Credits',
-                                style: AppTextStyles.labelMedium,
+                                style: textTheme.labelMedium,
                               ),
                             ],
                           ),
@@ -171,8 +174,8 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                             iconSize: AppDimensions.iconXl,
                             icon: const Icon(Icons.add),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.onPrimary,
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
                             ),
                             onPressed: () {
                               setState(() {
@@ -189,11 +192,11 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                     const SizedBox(height: AppDimensions.lg),
 
                     // Fields for grade selection
-                    const Row(
+                    Row(
                       children: [
                         Text(
                           'Grade Obtained',
-                          style: AppTextStyles.titleMedium,
+                          style: textTheme.titleMedium,
                         ),
                       ],
                     ),
@@ -203,7 +206,7 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                     DropdownButtonFormField<GradeModel>(
                       key: ValueKey(selectedGrade?.grade),
                       initialValue: selectedGrade,
-                      dropdownColor: AppColors.surfaceVariant,
+                      dropdownColor: c.surfaceVariant,
                       hint: const Text('Select Grade'),
                       items: availableGrades.map((grade) {
                         return DropdownMenuItem<GradeModel>(
@@ -221,7 +224,7 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                                   child: Text(
                                     grade.grade,
                                     style: const TextStyle(
-                                      color: AppColors.textWhite,
+                                      color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -230,7 +233,9 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                               const SizedBox(width: AppDimensions.md),
                               Text(
                                 grade.gradePoint.toStringAsFixed(2),
-                                style: AppTextStyles.bodyMedium,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: c.textPrimary,
+                                ),
                               ),
                             ],
                           ),
@@ -251,12 +256,12 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
 
                     const SizedBox(height: AppDimensions.xs),
 
-                    const Row(
+                    Row(
                       children: [
                         Flexible(
                           child: Text(
                             'Select the final grade awarded for this subject.',
-                            style: AppTextStyles.bodySmall,
+                            style: textTheme.bodySmall,
                           ),
                         ),
                       ],
@@ -270,22 +275,22 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
                         return DropdownButtonFormField<SemesterEntity>(
                           key: ValueKey(selectedSemester?.id),
                           initialValue: selectedSemester,
-                          dropdownColor: AppColors.surfaceVariant,
+                          dropdownColor: c.surfaceVariant,
                           hint: const Text('Select Semester'),
                           items: semesters.map((semester) {
                             return DropdownMenuItem<SemesterEntity>(
                               value: semester,
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.calendar_today,
-                                    color: AppColors.secondary,
+                                    color: colorScheme.primary,
                                     size: AppDimensions.iconSm,
                                   ),
                                   const SizedBox(width: AppDimensions.md),
                                   Text(
                                     '${semester.name} (${semester.academicYear})',
-                                    style: AppTextStyles.bodyLarge,
+                                    style: textTheme.bodyLarge,
                                   ),
                                 ],
                               ),
@@ -323,20 +328,22 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
           child: FloatingActionButton.extended(
             onPressed: _isSaving ? null : _saveSubject,
             label: _isSaving
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.onPrimary,
+                      color: colorScheme.onPrimary,
                     ),
                   )
                 : Text(
                     widget.isEditing ? 'Update Subject' : 'Save Subject',
-                    style: AppTextStyles.buttonSmall,
+                    style: AppTextStyles.buttonSmall.copyWith(
+                      color: colorScheme.onPrimary,
+                    ),
                   ),
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.onPrimary,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
             icon: _isSaving
                 ? null
                 : Icon(widget.isEditing ? Icons.save_outlined : Icons.check),
@@ -406,27 +413,29 @@ class _AddSubjectState extends ConsumerState<AddSubject> {
     }
   }
 
-  Widget _heroBox() {
+  Widget _heroBox(BuildContext context) {
+    final colorScheme = context.colorScheme;
+
     return Padding(
       padding: AppDimensions.paddingHorizontalLg,
       child: Container(
         height: AppDimensions.heroCardHeight,
         width: double.infinity,
-        decoration: AppDecorations.heroCard,
+        decoration: AppDecorations.heroCardOf(context),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               widget.isEditing ? Icons.edit_note : Icons.school,
-              color: AppColors.onPrimary,
+              color: colorScheme.onPrimary,
               size: AppDimensions.iconLg,
             ),
             const SizedBox(height: AppDimensions.sm),
             Text(
               widget.isEditing ? 'EDIT COURSE ENTRY' : 'NEW COURSE ENTRY',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
-                color: AppColors.onPrimary,
+                color: colorScheme.onPrimary,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,
               ),

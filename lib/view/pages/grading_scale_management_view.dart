@@ -36,28 +36,22 @@ class _GradingScaleManagementViewState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
     final activeScale = ref.watch(activeGradingScaleProvider);
     final filteredScalesAsync = ref.watch(filteredGradingScalesProvider);
     final selectedCategory = ref.watch(gradingScaleCategoryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F111E),
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'GPA Grading Scales',
-          style: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
+          style: context.textTheme.headlineMedium,
         ),
-        backgroundColor: const Color(0xFF0F111E),
-        elevation: 0,
         actions: [
           IconButton(
             tooltip: 'Create Custom Scale',
-            icon: const Icon(Icons.add_rounded, color: Color(0xFF3861FB), size: 28),
+            icon: Icon(Icons.add_rounded, color: colorScheme.primary, size: 28),
             onPressed: () => _openCustomScaleEditor(context),
           ),
         ],
@@ -69,7 +63,7 @@ class _GradingScaleManagementViewState
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: _buildActiveScaleHeader(activeScale),
+              child: _buildActiveScaleHeader(context, activeScale),
             ),
           ),
 
@@ -79,44 +73,59 @@ class _GradingScaleManagementViewState
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF171A2B),
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF22263C), width: 1),
+                  border: Border.all(color: c.borderSubtle, width: 1),
                 ),
                 child: TextField(
                   controller: _searchController,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    color: Colors.white,
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    color: c.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search by country, university, or scale (e.g. 4.0, India, HD)...',
-                    hintStyle: const TextStyle(
-                      fontFamily: 'Inter',
-                      color: Color(0xFF6F7D95),
+                    filled: false,
+                    hintText:
+                        'Search by country, university, or scale (e.g. 4.0, India, HD)...',
+                    hintStyle: TextStyle(
+                      fontFamily: AppTextStyles.fontFamily,
+                      color: c.textMuted,
                       fontSize: 13,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: Color(0xFF3861FB),
+                      color: colorScheme.primary,
                       size: 20,
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear_rounded, color: Color(0xFF8E9BAE), size: 18),
+                            icon: Icon(
+                              Icons.clear_rounded,
+                              color: c.textSecondary,
+                              size: 18,
+                            ),
                             onPressed: () {
                               _searchController.clear();
-                              ref.read(gradingScaleSearchQueryProvider.notifier).setSearchQuery('');
+                              ref
+                                  .read(gradingScaleSearchQueryProvider.notifier)
+                                  .setSearchQuery('');
                               setState(() {});
                             },
                           )
                         : null,
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 16,
+                    ),
                   ),
                   onChanged: (val) {
-                    ref.read(gradingScaleSearchQueryProvider.notifier).setSearchQuery(val);
+                    ref
+                        .read(gradingScaleSearchQueryProvider.notifier)
+                        .setSearchQuery(val);
                     setState(() {});
                   },
                 ),
@@ -141,15 +150,22 @@ class _GradingScaleManagementViewState
                   return InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () {
-                      ref.read(gradingScaleCategoryProvider.notifier).setCategory(cat['id']!);
+                      ref
+                          .read(gradingScaleCategoryProvider.notifier)
+                          .setCategory(cat['id']!);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF3861FB) : const Color(0xFF171A2B),
+                        color: isSelected ? colorScheme.primary : c.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF3861FB) : const Color(0xFF22263C),
+                          color: isSelected
+                              ? colorScheme.primary
+                              : c.borderSubtle,
                           width: 1,
                         ),
                       ),
@@ -157,10 +173,13 @@ class _GradingScaleManagementViewState
                         child: Text(
                           cat['label']!,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTextStyles.fontFamily,
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? Colors.white : const Color(0xFF8E9BAE),
+                            fontWeight:
+                                isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected
+                                ? colorScheme.onPrimary
+                                : c.textSecondary,
                           ),
                         ),
                       ),
@@ -177,20 +196,24 @@ class _GradingScaleManagementViewState
           filteredScalesAsync.when(
             data: (scales) {
               if (scales.isEmpty) {
-                return const SliverToBoxAdapter(
+                return SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 60),
+                    padding: const EdgeInsets.symmetric(vertical: 60),
                     child: Center(
                       child: Column(
                         children: [
-                          Icon(Icons.search_off_rounded, size: 48, color: Color(0xFF6F7D95)),
-                          SizedBox(height: 12),
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 48,
+                            color: c.textMuted,
+                          ),
+                          const SizedBox(height: 12),
                           Text(
                             'No grading scales found.\nTry a different search or create a custom scale.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: Color(0xFF8E9BAE),
+                              fontFamily: AppTextStyles.fontFamily,
+                              color: c.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -215,11 +238,11 @@ class _GradingScaleManagementViewState
                 ),
               );
             },
-            loading: () => const SliverToBoxAdapter(
+            loading: () => SliverToBoxAdapter(
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(color: Color(0xFF3861FB)),
+                  padding: const EdgeInsets.all(40),
+                  child: CircularProgressIndicator(color: colorScheme.primary),
                 ),
               ),
             ),
@@ -227,7 +250,10 @@ class _GradingScaleManagementViewState
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text('Error: $err', style: const TextStyle(color: Colors.redAccent)),
+                  child: Text(
+                    'Error: $err',
+                    style: TextStyle(color: colorScheme.error),
+                  ),
                 ),
               ),
             ),
@@ -235,12 +261,15 @@ class _GradingScaleManagementViewState
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF3861FB),
-        foregroundColor: Colors.white,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Create Custom Scale',
-          style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         onPressed: () => _openCustomScaleEditor(context),
       ),
@@ -248,24 +277,15 @@ class _GradingScaleManagementViewState
   }
 
   /// Prominent card showing currently active scale
-  Widget _buildActiveScaleHeader(GradingScaleEntity activeScale) {
+  Widget _buildActiveScaleHeader(
+    BuildContext context,
+    GradingScaleEntity activeScale,
+  ) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E2648), Color(0xFF141930)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF3861FB).withValues(alpha: 0.5), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x333861FB),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.accentBannerOf(context),
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,24 +294,29 @@ class _GradingScaleManagementViewState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3861FB).withValues(alpha: 0.2),
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF3861FB), width: 1),
+                  border: Border.all(color: colorScheme.primary, width: 1),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF3861FB)),
-                    SizedBox(width: 4),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 14,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 4),
                     Text(
                       'CURRENT ACTIVE SCALE',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTextStyles.fontFamily,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF3861FB),
+                        color: colorScheme.primary,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -300,10 +325,10 @@ class _GradingScaleManagementViewState
               ),
               Text(
                 activeScale.isPredefined ? 'Predefined' : 'Custom',
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
                   fontSize: 12,
-                  color: Color(0xFF8E9BAE),
+                  color: c.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -312,38 +337,52 @@ class _GradingScaleManagementViewState
           const SizedBox(height: 12),
           Text(
             activeScale.name,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: c.textPrimary,
             ),
           ),
           if (activeScale.country != null && activeScale.country!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.public_rounded, size: 14, color: Color(0xFF8E9BAE)),
+                Icon(Icons.public_rounded, size: 14, color: c.textSecondary),
                 const SizedBox(width: 4),
                 Text(
                   activeScale.country!,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
                     fontSize: 13,
-                    color: Color(0xFF8E9BAE),
+                    color: c.textSecondary,
                   ),
                 ),
               ],
             ),
           ],
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
             children: [
-              _metricPill('Max GPA', activeScale.maximumGpa.toStringAsFixed(1)),
-              const SizedBox(width: 10),
-              _metricPill('Grades', '${activeScale.entries.length} entries'),
-              const SizedBox(width: 10),
-              _metricPill('Direction', activeScale.isHigherBetter ? 'Higher is best' : 'Inverted (1.0 best)'),
+              _metricPill(
+                context,
+                'Max GPA',
+                activeScale.maximumGpa.toStringAsFixed(1),
+              ),
+              _metricPill(
+                context,
+                'Grades',
+                '${activeScale.entries.length} entries',
+              ),
+              _metricPill(
+                context,
+                'Direction',
+                activeScale.isHigherBetter
+                    ? 'Higher is best'
+                    : 'Inverted (1.0 best)',
+              ),
             ],
           ),
         ],
@@ -351,33 +390,35 @@ class _GradingScaleManagementViewState
     );
   }
 
-  Widget _metricPill(String label, String value) {
+  Widget _metricPill(BuildContext context, String label, String value) {
+    final c = context.appColors;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F111E).withValues(alpha: 0.6),
+        color: c.background.withValues(alpha: context.isDarkMode ? 0.6 : 0.85),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF262B42), width: 1),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 10,
-              color: Color(0xFF6F7D95),
+              color: c.textMuted,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: c.textPrimary,
             ),
           ),
         ],
@@ -386,8 +427,13 @@ class _GradingScaleManagementViewState
   }
 
   /// Scale item card
-  Widget _buildScaleCard(BuildContext context, GradingScaleEntity scale, bool isActive) {
-    final entryPreview = scale.entries.take(4).map((e) => '${e.grade} (${e.gradePoint.toStringAsFixed(1)})').join(' • ');
+  Widget _buildScaleCard(
+    BuildContext context,
+    GradingScaleEntity scale,
+    bool isActive,
+  ) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -395,10 +441,10 @@ class _GradingScaleManagementViewState
         color: Colors.transparent,
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFF171A2B),
+            color: c.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isActive ? const Color(0xFF3861FB) : const Color(0xFF22263C),
+              color: isActive ? colorScheme.primary : c.borderSubtle,
               width: isActive ? 2 : 1,
             ),
           ),
@@ -417,20 +463,14 @@ class _GradingScaleManagementViewState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    scale.name,
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              scale.name,
+                              style: TextStyle(
+                                fontFamily: AppTextStyles.fontFamily,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: c.textPrimary,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Row(
@@ -438,31 +478,37 @@ class _GradingScaleManagementViewState
                                 if (scale.country != null) ...[
                                   Text(
                                     scale.country!,
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
+                                    style: TextStyle(
+                                      fontFamily: AppTextStyles.fontFamily,
                                       fontSize: 12,
-                                      color: Color(0xFF8E9BAE),
+                                      color: c.textSecondary,
                                     ),
                                   ),
-                                  const Text(' • ', style: TextStyle(color: Color(0xFF6F7D95))),
+                                  Text(
+                                    ' • ',
+                                    style: TextStyle(color: c.textMuted),
+                                  ),
                                 ],
                                 Text(
                                   'Max ${scale.maximumGpa.toStringAsFixed(1)}',
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
+                                  style: TextStyle(
+                                    fontFamily: AppTextStyles.fontFamily,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF3861FB),
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                                 if (!scale.isHigherBetter) ...[
-                                  const Text(' • ', style: TextStyle(color: Color(0xFF6F7D95))),
+                                  Text(
+                                    ' • ',
+                                    style: TextStyle(color: c.textMuted),
+                                  ),
                                   const Text(
                                     'Inverted',
                                     style: TextStyle(
-                                      fontFamily: 'Inter',
+                                      fontFamily: AppTextStyles.fontFamily,
                                       fontSize: 11,
-                                      color: Color(0xFFFF9800),
+                                      color: AppColors.warning,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -474,23 +520,30 @@ class _GradingScaleManagementViewState
                       ),
                       if (isActive)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF3861FB),
+                            color: colorScheme.primary,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check, size: 14, color: Colors.white),
-                              SizedBox(width: 4),
+                              Icon(
+                                Icons.check,
+                                size: 14,
+                                color: colorScheme.onPrimary,
+                              ),
+                              const SizedBox(width: 4),
                               Text(
                                 'Active',
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: AppTextStyles.fontFamily,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: colorScheme.onPrimary,
                                 ),
                               ),
                             ],
@@ -501,27 +554,38 @@ class _GradingScaleManagementViewState
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.edit_outlined, size: 20, color: Color(0xFF8E9BAE)),
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                size: 20,
+                                color: c.textSecondary,
+                              ),
                               tooltip: 'Edit Custom Scale',
-                              onPressed: () => _openCustomScaleEditor(context, scale: scale),
+                              onPressed: () =>
+                                  _openCustomScaleEditor(context, scale: scale),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.error),
+                              icon: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 20,
+                                color: colorScheme.error,
+                              ),
                               tooltip: 'Delete Custom Scale',
-                              onPressed: () => _confirmDeleteCustomScale(context, scale),
+                              onPressed: () =>
+                                  _confirmDeleteCustomScale(context, scale),
                             ),
                           ],
                         ),
                     ],
                   ),
-                  if (scale.description != null && scale.description!.isNotEmpty) ...[
+                  if (scale.description != null &&
+                      scale.description!.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
                       scale.description!,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
                         fontSize: 12,
-                        color: Color(0xFF8E9BAE),
+                        color: c.textSecondary,
                       ),
                     ),
                   ],
@@ -552,27 +616,31 @@ class _GradingScaleManagementViewState
     }
   }
 
-  void _confirmDeleteCustomScale(BuildContext context, GradingScaleEntity scale) {
+  void _confirmDeleteCustomScale(
+    BuildContext context,
+    GradingScaleEntity scale,
+  ) {
+    final c = context.appColors;
+    final colorScheme = context.colorScheme;
+
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF171A2B),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Delete Custom Scale?', style: TextStyle(color: Colors.white)),
+          title: const Text('Delete Custom Scale?'),
           content: Text(
             'Are you sure you want to delete "${scale.name}"? This cannot be undone.',
-            style: const TextStyle(color: Color(0xFF8E9BAE)),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel', style: TextStyle(color: Color(0xFF8E9BAE))),
+              child: Text('Cancel', style: TextStyle(color: c.textSecondary)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
+                minimumSize: const Size(80, 38),
               ),
               onPressed: () async {
                 Navigator.of(dialogContext).pop();
@@ -596,7 +664,10 @@ class _GradingScaleManagementViewState
     );
   }
 
-  void _openCustomScaleEditor(BuildContext context, {GradingScaleEntity? scale}) {
+  void _openCustomScaleEditor(
+    BuildContext context, {
+    GradingScaleEntity? scale,
+  }) {
     Navigator.push(
       context,
       MaterialPageRoute(
