@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPA Calculator</string>
+
+    <!-- Widget labels & descriptions -->
+    <string name="widget_small_label">GPA Progress — Small</string>
+    <string name="widget_medium_label">GPA Progress — Medium</string>
+    <string name="widget_large_label">GPA Progress — Large</string>
+    <string name="widget_small_description">Compact CGPA and latest semester GPA</string>
+    <string name="widget_medium_description">CGPA, latest GPA, semester count and progress</string>
+    <string name="widget_large_description">Full academic progress with semester history and chart</string>
+
+    <!-- Widget content -->
+    <string name="widget_branding">GPA Calculator</string>
+    <string name="widget_short_title">GPA</string>
+    <string name="widget_medium_title">GPA Progress</string>
+    <string name="widget_large_title">Academic Progress</string>
+    <string name="widget_cgpa_label">CGPA</string>
+    <string name="widget_latest_label">Latest: --</string>
+    <string name="widget_latest_semester_label">Latest Semester GPA</string>
+    <string name="widget_completed_semesters_label">Completed Semesters</string>
+    <string name="widget_placeholder_value">--</string>
+    <string name="widget_default_message">Add your first semester to start tracking your GPA.</string>
+    <string name="widget_history_label">SEMESTER GPA HISTORY</string>
+    <string name="widget_progress_description">Academic progress indicator</string>
+    <string name="widget_chart_description">Semester GPA performance chart</string>
+    <string name="widget_refresh">Refresh widget</string>
+    <string name="widget_empty_history">No completed semesters yet</string>
+    <string name="widget_latest_prefix">Latest: %1$s</string>
+</resources>

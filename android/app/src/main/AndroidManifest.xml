@@ -30,6 +30,41 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- ── GPA Academic Progress Home Screen Widgets ─────────────── -->
+        <receiver
+            android:name=".widget.GpaSmallWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_small_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gpa_widget_small_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GpaMediumWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_medium_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gpa_widget_medium_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GpaLargeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_large_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gpa_widget_large_info" />
+        </receiver>
         <!-- Disable Impeller OpenGLES fallback bug on Android emulators/devices causing black screen -->
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"

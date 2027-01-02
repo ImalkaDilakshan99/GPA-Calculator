@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpa_calculator/core/home_widget/gpa_widget_sync_scope.dart';
 import 'package:gpa_calculator/core/services/theme_preferences_service.dart';
 import 'package:gpa_calculator/core/theme/theme.dart';
 import 'package:gpa_calculator/view/pages/main_screen.dart';
@@ -47,7 +48,7 @@ class MainApp extends ConsumerWidget {
         themeMode: themeSettings.themeMode,
         themeAnimationDuration: const Duration(milliseconds: 280),
         themeAnimationCurve: Curves.easeInOutCubic,
-        home: const MainScreen(),
+        home: const GpaWidgetSyncScope(child: MainScreen()),
       ),
     );
   }

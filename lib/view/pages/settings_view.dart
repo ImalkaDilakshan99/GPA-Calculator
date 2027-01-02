@@ -211,7 +211,7 @@ class SettingsView extends ConsumerWidget {
                     context: context,
                     icon: Icons.info_outline,
                     title: 'App Version',
-                    subtitle: 'GPA Calculator v0.1.0',
+                    subtitle: 'GPA Calculator v1.1',
                   ),
                   Divider(
                     color: c.borderSubtle,
@@ -219,9 +219,43 @@ class SettingsView extends ConsumerWidget {
                   ),
                   _settingTile(
                     context: context,
-                    icon: Icons.architecture,
-                    title: 'Architecture',
-                    subtitle: 'MVVM with Riverpod & Drift (SQLite)',
+                    icon: Icons.info_outline_rounded,
+                    title: 'About Us',
+                    subtitle: 'Learn more about GPA Calculator',
+                    onTap: () => _showAboutUsDialog(context),
+                  ),
+                  Divider(
+                    color: c.borderSubtle,
+                    height: AppDimensions.lg,
+                  ),
+                  _settingTile(
+                    context: context,
+                    icon: Icons.privacy_tip_outlined,
+                    title: 'Privacy Policy',
+                    subtitle: 'How your data is handled',
+                    onTap: () => _showPrivacyPolicyDialog(context),
+                  ),
+                  Divider(
+                    color: c.borderSubtle,
+                    height: AppDimensions.lg,
+                  ),
+                  _settingTile(
+                    context: context,
+                    icon: Icons.description_outlined,
+                    title: 'Terms of Service',
+                    subtitle: 'Usage terms and conditions',
+                    onTap: () => _showTermsOfServiceDialog(context),
+                  ),
+                  Divider(
+                    color: c.borderSubtle,
+                    height: AppDimensions.lg,
+                  ),
+                  _settingTile(
+                    context: context,
+                    icon: Icons.star_outline_rounded,
+                    title: 'Rate This App',
+                    subtitle: 'Enjoying GPA Calculator? Let us know',
+                    onTap: () => _showRateAppDialog(context),
                   ),
                 ],
               ),
@@ -293,6 +327,166 @@ class SettingsView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _showAboutUsDialog(BuildContext context) {
+    _showInfoDialog(
+      context,
+      title: 'About Us',
+      icon: Icons.school_rounded,
+      content:
+          'GPA Calculator is designed to help students track their academic '
+          'progress with ease. Calculate semester and cumulative GPA, manage '
+          'subjects and credits, and choose from a wide range of grading '
+          'scales used around the world.\n\n'
+          'Built with a focus on simplicity, accuracy, and a clean experience, '
+          'GPA Calculator keeps all of your academic data private and stored '
+          'on your device.',
+    );
+  }
+
+  void _showPrivacyPolicyDialog(BuildContext context) {
+    _showInfoDialog(
+      context,
+      title: 'Privacy Policy',
+      icon: Icons.privacy_tip_rounded,
+      content:
+          'Your privacy is important to us.\n\n'
+          '• All semester, subject, and profile data is stored locally on your '
+          'device.\n'
+          '• We do not collect, transmit, or share your personal or academic '
+          'information with third parties.\n'
+          '• No account or internet connection is required to use the app.\n'
+          '• You can erase all stored data at any time using "Reset Semester '
+          'Data" in Settings.\n\n'
+          'By using GPA Calculator, you agree to this privacy policy.',
+    );
+  }
+
+  void _showTermsOfServiceDialog(BuildContext context) {
+    _showInfoDialog(
+      context,
+      title: 'Terms of Service',
+      icon: Icons.description_rounded,
+      content:
+          'By using GPA Calculator, you agree to the following terms:\n\n'
+          '• The app is provided for informational and educational purposes '
+          'only.\n'
+          '• Calculated GPAs are based on the grading scale and data you '
+          'provide; always verify official results with your institution.\n'
+          '• You are responsible for maintaining your own backups of '
+          'important academic records.\n'
+          '• The app is provided "as is" without warranties of any kind.\n\n'
+          'Thank you for using GPA Calculator.',
+    );
+  }
+
+  void _showInfoDialog(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required String content,
+  }) {
+    final c = context.appColors;
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              Icon(icon, color: context.colorScheme.secondary, size: 22),
+              const SizedBox(width: AppDimensions.sm),
+              Expanded(child: Text(title)),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Text(
+              content,
+              style: context.textTheme.bodyMedium?.copyWith(height: 1.5),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                'Close',
+                style: TextStyle(color: c.textSecondary),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showRateAppDialog(BuildContext context) {
+    var rating = 0;
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Rate This App'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'How would you rate your experience with GPA Calculator?',
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppDimensions.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final star = index + 1;
+                      return IconButton(
+                        tooltip: '$star star${star == 1 ? '' : 's'}',
+                        onPressed: () {
+                          setDialogState(() => rating = star);
+                        },
+                        icon: Icon(
+                          star <= rating
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: AppColors.warning,
+                          size: 34,
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(
+                    'Not Now',
+                    style: TextStyle(color: context.appColors.textSecondary),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(96, 38),
+                  ),
+                  onPressed: rating == 0
+                      ? null
+                      : () {
+                          Navigator.of(dialogContext).pop();
+                          AppNotifications.success(
+                            title: 'Thank You!',
+                            message: 'Thanks for rating GPA Calculator.',
+                          );
+                        },
+                  child: const Text('Submit'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
